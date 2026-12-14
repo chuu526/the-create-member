@@ -8,7 +8,7 @@
     <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen p-4 pb-12">
+<body class="bg-slate-100 text-slate-900 min-h-screen p-4 pb-16">
     <div class="max-w-md mx-auto space-y-4">
 
         <!-- 頂部狀態 -->
@@ -20,7 +20,7 @@
             <span id="admin-badge" class="text-xs font-semibold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full shrink-0">未登入</span>
         </header>
 
-        <!-- 【新增/修改 1】管理員白名單登入區 -->
+        <!-- 管理員白名單登入區 -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
             <h2 class="text-sm font-bold">0. 管理員身份驗證（白名單 UID）</h2>
             <p class="text-xs text-slate-500">若於一般瀏覽器開啟未自動帶入 LINE 身份，請輸入白名單管理員 UID 後按登入。</p>
@@ -30,7 +30,7 @@
             </div>
         </section>
 
-        <!-- 【修改 2】相機掃碼與會員查詢區 -->
+        <!-- 相機掃碼與會員查詢區 -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="text-sm font-bold">1. 掃描客人會員 QR Code</h2>
@@ -40,10 +40,13 @@
                 </div>
             </div>
 
-            <div class="relative rounded-xl overflow-hidden bg-black aspect-square max-h-64 mx-auto w-full flex items-center justify-center">
+            <!-- 掃碼框：提示文字絕對置中，避免被擠到右側 -->
+            <div class="relative rounded-xl overflow-hidden bg-black aspect-square max-h-60 mx-auto w-full">
                 <video id="qr-video" class="w-full h-full object-cover" playsinline muted></video>
                 <canvas id="qr-canvas" class="hidden"></canvas>
-                <p id="scan-hint" class="text-xs text-white/80 px-3 text-center">按「開啟鏡頭」對準客人手機 QR Code</p>
+                <div id="scan-hint" class="absolute inset-0 flex items-center justify-center bg-black/55 px-4 text-center pointer-events-none">
+                    <span class="text-xs text-white/90 leading-relaxed">按「開啟鏡頭」對準客人手機 QR Code</span>
+                </div>
             </div>
 
             <div>
@@ -61,23 +64,32 @@
             </div>
         </section>
 
-        <!-- 【修改 3】儲值 / DIY 扣款操作區 -->
+        <!-- 儲值 / DIY 扣款操作區 -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-            <h2 class="text-sm font-bold">2. 儲值 / DIY 扣款（正數儲值，負數扣款）</h2>
+            <h2 class="text-sm font-bold">2. 儲值 / DIY 扣款</h2>
+
             <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="setDelta(1000)" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">+1000 儲值</button>
-                <button type="button" onclick="setDelta(2000)" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">+2000 儲值</button>
-                <button type="button" onclick="setDelta(3000)" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">+3000 儲值</button>
+                <button type="button" onclick="setAmount(1000)" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">1000 元</button>
+                <button type="button" onclick="setAmount(2000)" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">2000 元</button>
+                <button type="button" onclick="setAmount(3000)" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">3000 元</button>
             </div>
-            <input id="adjust-delta" type="number" placeholder="輸入金額，例如 1000 或 -300" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-slate-900">
-            <input id="adjust-remark" type="text" placeholder="備註（例如：DIY扣款 / 櫃檯儲值）" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-slate-900">
-            <button type="button" onclick="submitBalanceAdjust()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">送出並寫入試算表</button>
+
+            <input id="adjust-amount" type="number" min="1" step="1" placeholder="輸入金額（例如 500 或 1000）" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-slate-900">
+
+            <input id="adjust-remark" type="text" value="櫃台現金儲值/DIY消費扣款" readonly class="w-full text-xs bg-slate-100 text-slate-600 border border-slate-200 rounded-xl px-3 py-2">
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="submitAdjust('deposit')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">儲值</button>
+                <button type="button" onclick="submitAdjust('deduct')" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm">扣款</button>
+            </div>
+
             <p id="action-msg" class="text-xs text-slate-600 min-h-[1.25rem]"></p>
         </section>
 
     </div>
 
     <script>
+        const FIXED_REMARK = "櫃台現金儲值/DIY消費扣款";
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
         const ADMIN_UIDS = [
@@ -135,6 +147,7 @@
         }
 
         async function initAdminAuth() {
+            document.getElementById("adjust-remark").value = FIXED_REMARK;
             const params = new URLSearchParams(window.location.search);
             const fromQuery = params.get("adminUid");
             const fromSession = sessionStorage.getItem("thechuang_admin_uid");
@@ -212,7 +225,7 @@
                 scanLoopId = requestAnimationFrame(tick);
             } catch (err) {
                 hint.classList.remove("hidden");
-                hint.innerText = "無法開啟相機，請確認 HTTPS 與相機權限，或直接輸入 UID";
+                hint.querySelector("span").innerText = "無法開啟相機，請確認 HTTPS 與相機權限，或直接輸入 UID";
             }
         }
 
@@ -227,11 +240,13 @@
             }
             const video = document.getElementById("qr-video");
             video.srcObject = null;
-            document.getElementById("scan-hint").classList.remove("hidden");
+            const hint = document.getElementById("scan-hint");
+            hint.classList.remove("hidden");
+            hint.querySelector("span").innerText = "按「開啟鏡頭」對準客人手機 QR Code";
         }
 
-        function setDelta(val) {
-            document.getElementById("adjust-delta").value = val;
+        function setAmount(val) {
+            document.getElementById("adjust-amount").value = val;
         }
 
         async function lookupMember() {
@@ -260,36 +275,42 @@
             }
         }
 
-        async function submitBalanceAdjust() {
+        async function submitAdjust(mode) {
             const uid = document.getElementById("target-uid").value.trim();
-            const delta = Number(document.getElementById("adjust-delta").value);
-            const remark = document.getElementById("adjust-remark").value.trim();
+            const rawAmount = Math.abs(Number(document.getElementById("adjust-amount").value));
             const msg = document.getElementById("action-msg");
 
             if (!currentAdminUid || !ADMIN_UIDS.includes(currentAdminUid)) {
                 msg.innerText = "❌ 請先在上方完成管理員白名單 UID 登入驗證";
                 return;
             }
-            if (!uid || !Number.isFinite(delta) || delta === 0) {
-                msg.innerText = "❌ 請確認會員 UID 與變動金額（不可為 0）";
+            if (!uid) {
+                msg.innerText = "❌ 請先掃描或輸入會員 UID";
+                return;
+            }
+            if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
+                msg.innerText = "❌ 請輸入大於 0 的金額";
                 return;
             }
 
-            msg.innerText = "處理中...";
+            const delta = mode === "deduct" ? -rawAmount : rawAmount;
+            const actionLabel = mode === "deduct" ? "扣款" : "儲值";
+
+            msg.innerText = `${actionLabel}處理中...`;
             try {
                 const url = `${GAS_WEB_APP_URL}?action=adminAdjustBalance`
                     + `&adminUid=${encodeURIComponent(currentAdminUid)}`
                     + `&uid=${encodeURIComponent(uid)}`
                     + `&delta=${encodeURIComponent(delta)}`
-                    + `&remark=${encodeURIComponent(remark || (delta > 0 ? "櫃檯儲值" : "DIY消費扣款"))}`;
+                    + `&remark=${encodeURIComponent(FIXED_REMARK)}`;
                 const res = await fetch(url);
                 const data = await res.json();
                 if (!data.success) {
-                    msg.innerText = "❌ " + (data.message || "操作失敗");
+                    msg.innerText = "❌ " + (data.message || `${actionLabel}失敗`);
                     return;
                 }
-                msg.innerText = `✅ 完成！最新餘額：${data.balance} 元｜等級：${data.level}${data.upgraded ? "（已自動升級！）" : ""}`;
-                document.getElementById("adjust-delta").value = "";
+                msg.innerText = `✅ ${actionLabel}完成！最新餘額：${data.balance} 元｜等級：${data.level}${data.upgraded ? "（已自動升級！）" : ""}`;
+                document.getElementById("adjust-amount").value = "";
                 lookupMember();
             } catch (e) {
                 msg.innerText = "❌ 請求失敗";
