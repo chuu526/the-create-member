@@ -134,28 +134,27 @@
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
 
-        // 有放三張背景圖時，把 bg 改成 "url('card-white.jpg')"、"url('card-gold.jpg')"、"url('card-black.jpg')"
         const PAGE_THEMES = {
             "尋樂玩家": {
-                bg: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%)",
+                bg: "url('card-white.jpg'), linear-gradient(135deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%)",
                 subTitle: "CRYSTAL TIER",
                 header: "bg-white/80 text-slate-900 border-slate-200/80",
-                summary: "bg-white/95 text-slate-900 border-white",
+                summary: "bg-white/90 text-slate-900 border-white",
                 idBox: "bg-slate-100 text-slate-700",
                 divider: "border-slate-200/80",
                 valueText: "text-slate-900",
                 badge: "bg-slate-100 text-slate-700 border-slate-200",
-                tabBar: "bg-white/90 border-slate-200/80 text-slate-700",
+                tabBar: "bg-white/85 border-slate-200/80 text-slate-700",
                 tabActive: "bg-slate-900 text-white shadow-sm",
                 tabInactive: "text-slate-600",
-                sectionTitle: "text-slate-500",
-                cardItem: "bg-white/95 text-slate-900 border-slate-200/80"
+                sectionTitle: "text-slate-600",
+                cardItem: "bg-white/90 text-slate-900 border-slate-200/80"
             },
             "享樂熟客": {
-                bg: "linear-gradient(135deg, #fffbeb 0%, #fde68a 55%, #f59e0b 100%)",
+                bg: "url('card-gold.jpg'), linear-gradient(135deg, #fffbeb 0%, #fde68a 55%, #f59e0b 100%)",
                 subTitle: "CHAMPAGNE TIER",
                 header: "bg-[#fffaf0]/85 text-amber-950 border-amber-200/80",
-                summary: "bg-[#fffdf8]/92 text-amber-950 border-amber-200",
+                summary: "bg-[#fffdf8]/88 text-amber-950 border-amber-200",
                 idBox: "bg-amber-100 text-amber-900",
                 divider: "border-amber-200/90",
                 valueText: "text-amber-950",
@@ -164,13 +163,13 @@
                 tabActive: "bg-amber-900 text-amber-50 shadow-sm",
                 tabInactive: "text-amber-900/75",
                 sectionTitle: "text-amber-900/80",
-                cardItem: "bg-[#fffdf8]/92 text-amber-950 border-amber-200"
+                cardItem: "bg-[#fffdf8]/88 text-amber-950 border-amber-200"
             },
             "尊榮創玩家": {
-                bg: "linear-gradient(135deg, #09090b 0%, #18181b 55%, #27272a 100%)",
+                bg: "url('card-black.jpg'), linear-gradient(135deg, #09090b 0%, #18181b 55%, #27272a 100%)",
                 subTitle: "OBSIDIAN VIP TIER",
                 header: "bg-black/75 text-white border-amber-400/20",
-                summary: "bg-zinc-950/85 text-white border-amber-400/30",
+                summary: "bg-zinc-950/82 text-white border-amber-400/30",
                 idBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
                 divider: "border-white/15",
                 valueText: "text-amber-300",
@@ -179,7 +178,7 @@
                 tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
                 tabInactive: "text-gray-300",
                 sectionTitle: "text-amber-200/90",
-                cardItem: "bg-zinc-900/88 text-white border-white/15"
+                cardItem: "bg-zinc-900/85 text-white border-white/15"
             }
         };
 
@@ -391,4 +390,3 @@
     </script>
 </body>
 </html>
-```[cite: 10]
