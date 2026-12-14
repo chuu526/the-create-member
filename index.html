@@ -109,18 +109,18 @@
 
             <div id="coupon-card-CP01" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-amber-500 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
                 <div class="pr-2">
-                    <span class="text-[10px] bg-amber-100/90 text-amber-800 px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
+                    <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
                     <h4 class="font-bold text-sm mt-1.5 tracking-tight">壽星獨享 85 折優惠券</h4>
-                    <p class="text-xs opacity-70 mt-0.5">有效期限：2026-12-31</p>
+                    <p class="text-xs opacity-75 mt-0.5">有效期限：2026-12-31</p>
                 </div>
                 <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', '壽星獨享 85 折優惠券')" class="bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
             </div>
 
             <div id="coupon-card-CP02" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-purple-600 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
                 <div class="pr-2">
-                    <span class="text-[10px] bg-purple-100/90 text-purple-800 px-2 py-0.5 rounded-full font-bold tracking-wide">滿額折價</span>
+                    <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tracking-wide">滿額折價</span>
                     <h4 class="font-bold text-sm mt-1.5 tracking-tight">滿 $1000 折 $100</h4>
-                    <p class="text-xs opacity-70 mt-0.5">有效期限：本月底</p>
+                    <p class="text-xs opacity-75 mt-0.5">有效期限：本月底</p>
                 </div>
                 <button type="button" id="coupon-btn-CP02" onclick="openRedeemModal('CP02', '滿 $1000 折 $100')" class="bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
             </div>
@@ -130,7 +130,7 @@
         <section id="tab-history" class="space-y-3 hidden">
             <h3 id="section-title-history" class="text-xs font-semibold tracking-wider px-1">近期消費與儲值異動</h3>
             <div id="history-list" class="rounded-2xl shadow-sm divide-y p-2 backdrop-blur-xl border">
-                <div class="py-4 px-2 text-center text-xs opacity-60">正在同步最新紀錄...</div>
+                <div class="py-4 px-2 text-center text-xs opacity-70">正在同步最新紀錄...</div>
             </div>
         </section>
 
@@ -167,47 +167,47 @@
             "尋樂玩家": {
                 bg: "url('card-white.jpg'), linear-gradient(135deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%)",
                 subTitle: "CRYSTAL TIER",
-                header: "bg-white/70 text-slate-900 border-white/60",
-                summary: "bg-white/75 text-slate-900 border-white/80",
+                header: "bg-white/85 text-slate-900 border-white/75",
+                summary: "bg-white/90 text-slate-900 border-white/85",
                 idBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
                 divider: "border-slate-900/10",
                 valueText: "text-slate-900",
-                badge: "bg-white/80 text-slate-800 border-white/90",
-                tabBar: "bg-white/70 border-white/80 text-slate-700",
+                badge: "bg-white/90 text-slate-800 border-white",
+                tabBar: "bg-white/85 border-white/80 text-slate-700",
                 tabActive: "bg-slate-900 text-white shadow-sm",
-                tabInactive: "text-slate-600",
-                sectionTitle: "text-slate-700",
-                cardItem: "bg-white/78 text-slate-900 border-white/80"
+                tabInactive: "text-slate-700",
+                sectionTitle: "text-slate-800",
+                cardItem: "bg-white/95 text-slate-900 border-white"
             },
             "享樂熟客": {
                 bg: "url('card-gold.jpg'), linear-gradient(135deg, #fffbeb 0%, #fde68a 55%, #f59e0b 100%)",
                 subTitle: "CHAMPAGNE TIER",
-                header: "bg-[#fffaf0]/75 text-amber-950 border-amber-200/80",
-                summary: "bg-[#fffdf8]/78 text-amber-950 border-amber-200/90",
+                header: "bg-[#fffaf0]/88 text-amber-950 border-amber-200/80",
+                summary: "bg-[#fffdf8]/92 text-amber-950 border-amber-200/90",
                 idBox: "bg-amber-900/10 text-amber-950 border border-amber-900/15",
                 divider: "border-amber-950/15",
                 valueText: "text-amber-950",
-                badge: "bg-amber-100/90 text-amber-900 border-amber-300",
-                tabBar: "bg-[#fffaf0]/75 border-amber-200/80 text-amber-950",
+                badge: "bg-amber-100/95 text-amber-900 border-amber-300",
+                tabBar: "bg-[#fffaf0]/88 border-amber-200/80 text-amber-950",
                 tabActive: "bg-amber-900 text-amber-50 shadow-sm",
-                tabInactive: "text-amber-900/75",
-                sectionTitle: "text-amber-900/85",
-                cardItem: "bg-[#fffdf8]/80 text-amber-950 border-amber-200/80"
+                tabInactive: "text-amber-900/80",
+                sectionTitle: "text-amber-950",
+                cardItem: "bg-[#fffdf8]/95 text-amber-950 border-amber-200"
             },
             "尊榮創玩家": {
                 bg: "url('card-black.jpg'), linear-gradient(135deg, #09090b 0%, #18181b 55%, #27272a 100%)",
                 subTitle: "OBSIDIAN VIP TIER",
-                header: "bg-black/65 text-white border-amber-400/25",
-                summary: "bg-zinc-950/72 text-white border-amber-400/35",
+                header: "bg-black/75 text-white border-amber-400/25",
+                summary: "bg-zinc-950/82 text-white border-amber-400/35",
                 idBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
                 divider: "border-white/15",
                 valueText: "text-amber-300",
-                badge: "bg-zinc-900/85 text-amber-300 border-amber-400/50",
-                tabBar: "bg-zinc-950/70 border-white/15 text-gray-200",
+                badge: "bg-zinc-900/90 text-amber-300 border-amber-400/50",
+                tabBar: "bg-zinc-950/80 border-white/15 text-gray-200",
                 tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
                 tabInactive: "text-gray-300",
-                sectionTitle: "text-amber-200/90",
-                cardItem: "bg-zinc-900/75 text-white border-white/15"
+                sectionTitle: "text-amber-200",
+                cardItem: "bg-zinc-900/92 text-white border-white/15"
             }
         };
 
@@ -361,7 +361,6 @@
             return null;
         }
 
-        // 1. 優先讀取本地快取，讓畫面開啟 0.1 秒內就顯示上次的餘額與頭像
         function loadCachedMember() {
             try {
                 const raw = localStorage.getItem(CACHE_KEY);
@@ -478,7 +477,7 @@
                                 `;
                             }).join("");
                         } else {
-                            document.getElementById('history-list').innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-60">尚無消費或儲值紀錄</div>`;
+                            document.getElementById('history-list').innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>`;
                         }
                     } else {
                         currentCouponCount = 0;
