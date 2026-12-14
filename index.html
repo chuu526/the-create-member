@@ -11,15 +11,36 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             min-height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+        #bg-layer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
             background-size: cover;
-            background-position: center;
+            background-position: center center;
             background-repeat: no-repeat;
-            background-attachment: fixed;
-            transition: background 0.4s ease, color 0.3s ease;
+            z-index: -2;
+            transition: background 0.4s ease;
+        }
+        #bg-vignette {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.14) 100%);
+            z-index: -1;
+            pointer-events: none;
         }
     </style>
 </head>
 <body class="pb-12">
+
+    <div id="bg-layer"></div>
+    <div id="bg-vignette"></div>
 
     <!-- 頂部標題列 -->
     <header id="top-header" class="backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors">
@@ -36,12 +57,15 @@
         <!-- 會員摘要卡 + 右側 QR Code -->
         <section id="member-summary" class="rounded-2xl p-5 shadow-lg backdrop-blur-md border transition-all">
             <div class="flex justify-between items-start gap-3 mb-5">
-                <div>
-                    <p id="card-sub" class="text-[11px] font-bold tracking-widest uppercase">CRYSTAL TIER</p>
-                    <h2 id="user-name" class="text-2xl font-bold mt-1">測試會員</h2>
-                    <span id="card-id-box" class="inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-md">
-                        ID: <span id="user-id-short">USER</span>
-                    </span>
+                <div class="flex items-start gap-3 min-w-0">
+                    <img id="user-avatar" src="" alt="LINE 頭像" class="w-12 h-12 rounded-full object-cover border border-slate-200 shadow-sm shrink-0 hidden">
+                    <div class="min-w-0">
+                        <p id="card-sub" class="text-[11px] font-bold tracking-widest uppercase">CRYSTAL TIER</p>
+                        <h2 id="user-name" class="text-xl font-bold mt-0.5 truncate">測試會員</h2>
+                        <span id="card-id-box" class="inline-block mt-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-md">
+                            ID: <span id="user-id-short">USER</span>
+                        </span>
+                    </div>
                 </div>
 
                 <!-- 會員專屬 QR Code -->
@@ -54,7 +78,7 @@
             <div id="card-divider" class="grid grid-cols-2 gap-4 pt-4 border-t">
                 <div>
                     <p class="text-xs opacity-75">目前點數 / 餘額</p>
-                    <p id="user-balance" class="text-xl font-extrabold mt-0.5">120 點</p>
+                    <p id="user-balance" class="text-xl font-extrabold mt-0.5">0 元</p>
                 </div>
                 <div>
                     <p class="text-xs opacity-75">有效優惠券</p>
@@ -188,6 +212,17 @@
         let currentCouponCount = 2;
         let selectedCoupon = null;
 
+        function setUserAvatar(pictureUrl) {
+            const img = document.getElementById("user-avatar");
+            if (pictureUrl) {
+                img.src = pictureUrl;
+                img.classList.remove("hidden");
+                img.onerror = () => img.classList.add("hidden");
+            } else {
+                img.classList.add("hidden");
+            }
+        }
+
         function renderMemberQRCode(memberCode) {
             const box = document.getElementById("member-qrcode");
             box.innerHTML = "";
@@ -259,11 +294,11 @@
 
             const t = PAGE_THEMES[currentLevel];
 
-            document.body.style.background = t.bg;
+            document.getElementById("bg-layer").style.background = t.bg;
             document.getElementById('top-header').className = `backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
             document.getElementById('member-summary').className = `rounded-2xl p-5 shadow-lg backdrop-blur-md border transition-all ${t.summary}`;
             document.getElementById('card-sub').innerText = t.subTitle;
-            document.getElementById('card-id-box').className = `inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-md ${t.idBox}`;
+            document.getElementById('card-id-box').className = `inline-block mt-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-md ${t.idBox}`;
             document.getElementById('card-divider').className = `grid grid-cols-2 gap-4 pt-4 border-t ${t.divider}`;
             document.getElementById('user-balance').className = `text-xl font-extrabold mt-0.5 ${t.valueText}`;
             document.getElementById('coupon-count').className = `text-xl font-extrabold mt-0.5 ${t.valueText}`;
@@ -316,7 +351,7 @@
             const urlParams = new URLSearchParams(window.location.search);
             const testUid = urlParams.get('uid');
             if (testUid) {
-                fetchMemberData(testUid, "測試會員");
+                fetchMemberData(testUid, "測試會員", "");
                 return;
             }
 
@@ -327,28 +362,45 @@
                     return;
                 }
                 const profile = await liff.getProfile();
-                fetchMemberData(profile.userId, profile.displayName);
+                setUserAvatar(profile.pictureUrl || "");
+                fetchMemberData(profile.userId, profile.displayName, profile.pictureUrl || "");
             } catch (error) {
                 console.error("LIFF 初始化失敗", error);
-                fetchMemberData("USER", "測試會員");
+                fetchMemberData("USER", "測試會員", "");
             }
         }
 
-        function fetchMemberData(userId, displayName) {
+        function parseBalance(data) {
+            const candidates = [data.diyBalance, data.balance, data.points];
+            for (const val of candidates) {
+                if (val !== undefined && val !== null && val !== "") {
+                    const num = Number(String(val).replace(/[^\d.-]/g, ""));
+                    if (!Number.isNaN(num)) return num;
+                }
+            }
+            return null;
+        }
+
+        function fetchMemberData(userId, displayName, pictureUrl) {
             currentUserId = userId;
             document.getElementById('user-name').innerText = displayName;
             document.getElementById('user-id-short').innerText = userId === "USER" ? "USER" : userId.slice(-4);
             renderMemberQRCode(userId);
+            if (pictureUrl) setUserAvatar(pictureUrl);
 
             fetch(`${GAS_WEB_APP_URL}?action=getMemberAll&uid=${encodeURIComponent(userId)}&userId=${encodeURIComponent(userId)}&name=${encodeURIComponent(displayName)}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
                         if (data.name) document.getElementById('user-name').innerText = data.name;
+                        if (data.pictureUrl) setUserAvatar(data.pictureUrl);
                         if (data.memberCode) renderMemberQRCode(data.memberCode);
 
-                        const bal = data.diyBalance !== undefined ? data.diyBalance : data.balance;
-                        document.getElementById('user-balance').innerText = (bal ?? 0) + (data.diyBalance !== undefined ? " 元" : " 點");
+                        const parsedBal = parseBalance(data);
+                        if (parsedBal !== null) {
+                            const unit = data.diyBalance !== undefined ? " 元" : " 點";
+                            document.getElementById('user-balance').innerText = parsedBal + unit;
+                        }
 
                         if (typeof data.couponCount === "number") {
                             currentCouponCount = data.couponCount;
@@ -374,14 +426,12 @@
                         }
                     } else {
                         currentCouponCount = 0;
-                        document.getElementById('user-balance').innerText = "0 元";
                         document.getElementById('coupon-count').innerText = "0 張";
                         applyPageTheme("尋樂玩家");
                     }
                 })
                 .catch(() => {
                     currentCouponCount = 2;
-                    document.getElementById('user-balance').innerText = "120 點";
                     document.getElementById('coupon-count').innerText = "2 張";
                 });
         }
