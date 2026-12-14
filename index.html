@@ -3,17 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>專屬會員中心</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
             min-height: 100vh;
             margin: 0;
             position: relative;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
         #bg-layer {
             position: fixed;
@@ -24,109 +26,111 @@
             background-position: center center;
             background-repeat: no-repeat;
             z-index: -2;
-            transition: background 0.4s ease;
+            transition: background 0.45s ease;
         }
-        #bg-vignette {
+        #bg-soft-blend {
             position: fixed;
             inset: 0;
             width: 100vw;
             height: 100vh;
-            background: radial-gradient(circle at center, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.14) 100%);
+            background:
+                linear-gradient(90deg, rgba(248,250,252,0.35) 0%, rgba(248,250,252,0.03) 20%, rgba(248,250,252,0.03) 80%, rgba(248,250,252,0.35) 100%),
+                radial-gradient(circle at 50% 20%, rgba(255,255,255,0.16) 0%, rgba(15,23,42,0.18) 100%);
             z-index: -1;
             pointer-events: none;
+        }
+        .luxury-card {
+            box-shadow:
+                0 18px 40px -15px rgba(15, 23, 42, 0.18),
+                0 4px 12px -4px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
         }
     </style>
 </head>
 <body class="pb-12">
 
     <div id="bg-layer"></div>
-    <div id="bg-vignette"></div>
+    <div id="bg-soft-blend"></div>
 
     <!-- 頂部標題列 -->
-    <header id="top-header" class="backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors">
-        <h1 class="text-base font-bold flex items-center gap-1.5">
+    <header id="top-header" class="backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors">
+        <h1 class="text-base font-bold tracking-tight flex items-center gap-1.5">
             <span>✨</span>
             <span>專屬會員中心</span>
         </h1>
-        <span id="member-level-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full border">尋樂玩家</span>
+        <span id="member-level-badge" class="text-xs font-semibold px-3 py-1 rounded-full border tracking-wide">讀取中</span>
     </header>
 
     <!-- 主要內容區 -->
     <main class="p-4 max-w-md mx-auto space-y-4">
 
         <!-- 會員摘要卡 + 右側 QR Code -->
-        <section id="member-summary" class="rounded-2xl p-5 shadow-lg backdrop-blur-md border transition-all">
+        <section id="member-summary" class="luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all">
             <div class="flex justify-between items-start gap-3 mb-5">
-                <div class="flex items-start gap-3 min-w-0">
-                    <img id="user-avatar" src="" alt="LINE 頭像" class="w-12 h-12 rounded-full object-cover border border-slate-200 shadow-sm shrink-0 hidden">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="user-avatar" src="" alt="LINE 頭像" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border-2 border-white/90 shadow-md shrink-0 hidden">
                     <div class="min-w-0">
-                        <p id="card-sub" class="text-[11px] font-bold tracking-widest uppercase">CRYSTAL TIER</p>
-                        <h2 id="user-name" class="text-xl font-bold mt-0.5 truncate">測試會員</h2>
-                        <span id="card-id-box" class="inline-block mt-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-md">
-                            ID: <span id="user-id-short">USER</span>
+                        <p id="card-sub" class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">CRYSTAL TIER</p>
+                        <h2 id="user-name" class="text-xl font-extrabold tracking-tight mt-0.5 truncate">載入中...</h2>
+                        <span id="card-id-box" class="inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+                            ID: <span id="user-id-short">----</span>
                         </span>
                     </div>
                 </div>
 
                 <!-- 會員專屬 QR Code -->
-                <div class="bg-white p-2 rounded-xl shadow-sm shrink-0 flex flex-col items-center border border-slate-200/80">
+                <div class="bg-white/95 p-2 rounded-2xl shadow-md shrink-0 flex flex-col items-center border border-white">
                     <div id="member-qrcode"></div>
-                    <span class="text-[10px] text-slate-500 mt-1 font-medium">出示集點/查詢</span>
+                    <span class="text-[10px] text-slate-600 mt-1 font-semibold tracking-tight">出示儲值/扣點</span>
                 </div>
             </div>
 
             <div id="card-divider" class="grid grid-cols-2 gap-4 pt-4 border-t">
                 <div>
-                    <p class="text-xs opacity-75">目前點數 / 餘額</p>
-                    <p id="user-balance" class="text-xl font-extrabold mt-0.5">0 元</p>
+                    <p class="text-[11px] font-medium opacity-70">儲值金</p>
+                    <p id="user-balance" class="text-xl font-black tracking-tight mt-0.5">-- 元</p>
                 </div>
                 <div>
-                    <p class="text-xs opacity-75">有效優惠券</p>
-                    <p id="coupon-count" class="text-xl font-extrabold mt-0.5">2 張</p>
+                    <p class="text-[11px] font-medium opacity-70">有效優惠券</p>
+                    <p id="coupon-count" class="text-xl font-black tracking-tight mt-0.5">-- 張</p>
                 </div>
             </div>
         </section>
 
         <!-- 分頁切換列 -->
-        <div id="tab-switcher" class="flex p-1 rounded-xl text-sm font-semibold backdrop-blur-md border shadow-sm">
-            <button type="button" onclick="switchTab('coupons')" id="btn-coupons" class="flex-1 py-2.5 rounded-lg transition">優惠券夾</button>
-            <button type="button" onclick="switchTab('history')" id="btn-history" class="flex-1 py-2.5 rounded-lg transition">消費紀錄</button>
+        <div id="tab-switcher" class="flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm">
+            <button type="button" onclick="switchTab('coupons')" id="btn-coupons" class="flex-1 py-2.5 rounded-xl transition">優惠券夾</button>
+            <button type="button" onclick="switchTab('history')" id="btn-history" class="flex-1 py-2.5 rounded-xl transition">消費紀錄</button>
         </div>
 
         <!-- 分頁 1：優惠券夾 -->
         <section id="tab-coupons" class="space-y-3">
-            <h3 id="section-title-coupons" class="text-xs font-semibold px-1">我的可用票券</h3>
+            <h3 id="section-title-coupons" class="text-xs font-semibold tracking-wider px-1">我的可用票券</h3>
 
-            <div id="coupon-card-CP01" class="coupon-item rounded-xl shadow-sm border border-l-4 border-l-amber-500 p-4 flex justify-between items-center backdrop-blur-md transition-opacity">
-                <div>
-                    <span class="text-[11px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-semibold">生日專屬</span>
-                    <h4 class="font-bold text-sm mt-1">壽星獨享 85 折優惠券</h4>
-                    <p class="text-xs opacity-65 mt-0.5">有效期限：2026-12-31</p>
+            <div id="coupon-card-CP01" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-amber-500 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
+                <div class="pr-2">
+                    <span class="text-[10px] bg-amber-100/90 text-amber-800 px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
+                    <h4 class="font-bold text-sm mt-1.5 tracking-tight">壽星獨享 85 折優惠券</h4>
+                    <p class="text-xs opacity-70 mt-0.5">有效期限：2026-12-31</p>
                 </div>
-                <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', '壽星獨享 85 折優惠券')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-3.5 py-2 rounded-lg font-semibold shadow shrink-0">使用</button>
+                <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', '壽星獨享 85 折優惠券')" class="bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
             </div>
 
-            <div id="coupon-card-CP02" class="coupon-item rounded-xl shadow-sm border border-l-4 border-l-purple-600 p-4 flex justify-between items-center backdrop-blur-md transition-opacity">
-                <div>
-                    <span class="text-[11px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-semibold">滿額折價</span>
-                    <h4 class="font-bold text-sm mt-1">滿 $1000 折 $100</h4>
-                    <p class="text-xs opacity-65 mt-0.5">有效期限：本月底</p>
+            <div id="coupon-card-CP02" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-purple-600 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
+                <div class="pr-2">
+                    <span class="text-[10px] bg-purple-100/90 text-purple-800 px-2 py-0.5 rounded-full font-bold tracking-wide">滿額折價</span>
+                    <h4 class="font-bold text-sm mt-1.5 tracking-tight">滿 $1000 折 $100</h4>
+                    <p class="text-xs opacity-70 mt-0.5">有效期限：本月底</p>
                 </div>
-                <button type="button" id="coupon-btn-CP02" onclick="openRedeemModal('CP02', '滿 $1000 折 $100')" class="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3.5 py-2 rounded-lg font-semibold shadow shrink-0">使用</button>
+                <button type="button" id="coupon-btn-CP02" onclick="openRedeemModal('CP02', '滿 $1000 折 $100')" class="bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
             </div>
         </section>
 
         <!-- 分頁 2：消費紀錄 -->
         <section id="tab-history" class="space-y-3 hidden">
-            <h3 id="section-title-history" class="text-xs font-semibold px-1">近期消費與點數異動</h3>
-            <div id="history-list" class="rounded-xl shadow-sm divide-y p-2 backdrop-blur-md border">
-                <div class="py-3 px-2 flex justify-between items-center">
-                    <div>
-                        <p class="text-sm font-medium">門市消費集點</p>
-                        <p class="text-xs opacity-70">2026-12-14 15:30</p>
-                    </div>
-                    <span class="text-sm font-bold text-emerald-600">+50 點</span>
-                </div>
+            <h3 id="section-title-history" class="text-xs font-semibold tracking-wider px-1">近期消費與儲值異動</h3>
+            <div id="history-list" class="rounded-2xl shadow-sm divide-y p-2 backdrop-blur-xl border">
+                <div class="py-4 px-2 text-center text-xs opacity-60">正在同步最新紀錄...</div>
             </div>
         </section>
 
@@ -157,65 +161,67 @@
         const STAFF_PIN = "8888";
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
+        const CACHE_KEY = "thechuang_member_cache_v1";
 
         const PAGE_THEMES = {
             "尋樂玩家": {
                 bg: "url('card-white.jpg'), linear-gradient(135deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%)",
                 subTitle: "CRYSTAL TIER",
-                header: "bg-white/80 text-slate-900 border-slate-200/80",
-                summary: "bg-white/90 text-slate-900 border-white",
-                idBox: "bg-slate-100 text-slate-700",
-                divider: "border-slate-200/80",
+                header: "bg-white/70 text-slate-900 border-white/60",
+                summary: "bg-white/75 text-slate-900 border-white/80",
+                idBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
+                divider: "border-slate-900/10",
                 valueText: "text-slate-900",
-                badge: "bg-slate-100 text-slate-700 border-slate-200",
-                tabBar: "bg-white/85 border-slate-200/80 text-slate-700",
+                badge: "bg-white/80 text-slate-800 border-white/90",
+                tabBar: "bg-white/70 border-white/80 text-slate-700",
                 tabActive: "bg-slate-900 text-white shadow-sm",
                 tabInactive: "text-slate-600",
-                sectionTitle: "text-slate-600",
-                cardItem: "bg-white/90 text-slate-900 border-slate-200/80"
+                sectionTitle: "text-slate-700",
+                cardItem: "bg-white/78 text-slate-900 border-white/80"
             },
             "享樂熟客": {
                 bg: "url('card-gold.jpg'), linear-gradient(135deg, #fffbeb 0%, #fde68a 55%, #f59e0b 100%)",
                 subTitle: "CHAMPAGNE TIER",
-                header: "bg-[#fffaf0]/85 text-amber-950 border-amber-200/80",
-                summary: "bg-[#fffdf8]/88 text-amber-950 border-amber-200",
-                idBox: "bg-amber-100 text-amber-900",
-                divider: "border-amber-200/90",
+                header: "bg-[#fffaf0]/75 text-amber-950 border-amber-200/80",
+                summary: "bg-[#fffdf8]/78 text-amber-950 border-amber-200/90",
+                idBox: "bg-amber-900/10 text-amber-950 border border-amber-900/15",
+                divider: "border-amber-950/15",
                 valueText: "text-amber-950",
-                badge: "bg-amber-100 text-amber-900 border-amber-300",
-                tabBar: "bg-[#fffaf0]/85 border-amber-200 text-amber-950",
+                badge: "bg-amber-100/90 text-amber-900 border-amber-300",
+                tabBar: "bg-[#fffaf0]/75 border-amber-200/80 text-amber-950",
                 tabActive: "bg-amber-900 text-amber-50 shadow-sm",
                 tabInactive: "text-amber-900/75",
-                sectionTitle: "text-amber-900/80",
-                cardItem: "bg-[#fffdf8]/88 text-amber-950 border-amber-200"
+                sectionTitle: "text-amber-900/85",
+                cardItem: "bg-[#fffdf8]/80 text-amber-950 border-amber-200/80"
             },
             "尊榮創玩家": {
                 bg: "url('card-black.jpg'), linear-gradient(135deg, #09090b 0%, #18181b 55%, #27272a 100%)",
                 subTitle: "OBSIDIAN VIP TIER",
-                header: "bg-black/75 text-white border-amber-400/20",
-                summary: "bg-zinc-950/82 text-white border-amber-400/30",
+                header: "bg-black/65 text-white border-amber-400/25",
+                summary: "bg-zinc-950/72 text-white border-amber-400/35",
                 idBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
                 divider: "border-white/15",
                 valueText: "text-amber-300",
-                badge: "bg-zinc-900 text-amber-300 border-amber-400/50",
-                tabBar: "bg-zinc-950/80 border-white/15 text-gray-200",
+                badge: "bg-zinc-900/85 text-amber-300 border-amber-400/50",
+                tabBar: "bg-zinc-950/70 border-white/15 text-gray-200",
                 tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
                 tabInactive: "text-gray-300",
                 sectionTitle: "text-amber-200/90",
-                cardItem: "bg-zinc-900/85 text-white border-white/15"
+                cardItem: "bg-zinc-900/75 text-white border-white/15"
             }
         };
 
         let currentLevel = "尋樂玩家";
         let currentTab = "coupons";
-        let currentUserId = "USER";
+        let currentUserId = "";
         let currentCouponCount = 2;
         let selectedCoupon = null;
 
         function setUserAvatar(pictureUrl) {
             const img = document.getElementById("user-avatar");
-            if (pictureUrl) {
-                img.src = pictureUrl;
+            const cleanUrl = String(pictureUrl || "").trim();
+            if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
+                img.src = cleanUrl;
                 img.classList.remove("hidden");
                 img.onerror = () => img.classList.add("hidden");
             } else {
@@ -265,7 +271,7 @@
             if (btnEl) {
                 btnEl.innerText = "已核銷";
                 btnEl.disabled = true;
-                btnEl.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-lg font-medium cursor-not-allowed shrink-0";
+                btnEl.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
             }
 
             if (currentCouponCount > 0) {
@@ -273,7 +279,7 @@
                 document.getElementById("coupon-count").innerText = currentCouponCount + " 張";
             }
 
-            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(id)}&couponTitle=${encodeURIComponent(title)}`)
+            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&adminUid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(id)}&couponTitle=${encodeURIComponent(title)}`)
                 .catch(() => {});
 
             closeRedeemModal();
@@ -295,30 +301,30 @@
             const t = PAGE_THEMES[currentLevel];
 
             document.getElementById("bg-layer").style.background = t.bg;
-            document.getElementById('top-header').className = `backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
-            document.getElementById('member-summary').className = `rounded-2xl p-5 shadow-lg backdrop-blur-md border transition-all ${t.summary}`;
+            document.getElementById('top-header').className = `backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
+            document.getElementById('member-summary').className = `luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all ${t.summary}`;
             document.getElementById('card-sub').innerText = t.subTitle;
-            document.getElementById('card-id-box').className = `inline-block mt-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-md ${t.idBox}`;
+            document.getElementById('card-id-box').className = `inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
             document.getElementById('card-divider').className = `grid grid-cols-2 gap-4 pt-4 border-t ${t.divider}`;
-            document.getElementById('user-balance').className = `text-xl font-extrabold mt-0.5 ${t.valueText}`;
-            document.getElementById('coupon-count').className = `text-xl font-extrabold mt-0.5 ${t.valueText}`;
+            document.getElementById('user-balance').className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
+            document.getElementById('coupon-count').className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
 
             const badge = document.getElementById('member-level-badge');
             badge.innerText = lv || currentLevel;
-            badge.className = `text-xs font-semibold px-2.5 py-1 rounded-full border ${t.badge}`;
+            badge.className = `text-xs font-semibold px-3 py-1 rounded-full border tracking-wide ${t.badge}`;
 
-            document.getElementById('tab-switcher').className = `flex p-1 rounded-xl text-sm font-semibold backdrop-blur-md border shadow-sm ${t.tabBar}`;
-            document.getElementById('section-title-coupons').className = `text-xs font-semibold px-1 ${t.sectionTitle}`;
-            document.getElementById('section-title-history').className = `text-xs font-semibold px-1 ${t.sectionTitle}`;
+            document.getElementById('tab-switcher').className = `flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm ${t.tabBar}`;
+            document.getElementById('section-title-coupons').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
+            document.getElementById('section-title-history').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
 
             document.querySelectorAll('.coupon-item').forEach(el => {
                 const isUsed = el.classList.contains('opacity-50');
                 const borderAccent = el.className.includes('border-l-amber-500') ? 'border-l-amber-500' : 'border-l-purple-600';
-                el.className = `coupon-item rounded-xl shadow-sm border border-l-4 ${borderAccent} p-4 flex justify-between items-center backdrop-blur-md transition-opacity ${isUsed ? 'opacity-50' : ''} ${t.cardItem}`;
+                el.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${borderAccent} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${isUsed ? 'opacity-50' : ''} ${t.cardItem}`;
             });
 
             const historyBox = document.getElementById('history-list');
-            historyBox.className = `rounded-xl shadow-sm divide-y ${currentLevel === '尊榮創玩家' ? 'divide-white/10' : 'divide-slate-200/80'} p-2 backdrop-blur-md border ${t.cardItem}`;
+            historyBox.className = `rounded-2xl shadow-sm divide-y ${currentLevel === '尊榮創玩家' ? 'divide-white/10' : 'divide-slate-900/10'} p-2 backdrop-blur-xl border ${t.cardItem}`;
 
             switchTab(currentTab);
         }
@@ -332,21 +338,63 @@
             const tabHistory = document.getElementById('tab-history');
 
             if (tab === 'coupons') {
-                btnCoupons.className = `flex-1 py-2.5 rounded-lg transition ${t.tabActive}`;
-                btnHistory.className = `flex-1 py-2.5 rounded-lg transition ${t.tabInactive}`;
+                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
                 tabCoupons.classList.remove('hidden');
                 tabHistory.classList.add('hidden');
             } else {
-                btnHistory.className = `flex-1 py-2.5 rounded-lg transition ${t.tabActive}`;
-                btnCoupons.className = `flex-1 py-2.5 rounded-lg transition ${t.tabInactive}`;
+                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
                 tabHistory.classList.remove('hidden');
                 tabCoupons.classList.add('hidden');
             }
         }
 
+        function parseBalance(data) {
+            const candidates = [data.diyBalance, data.balance, data.points];
+            for (const val of candidates) {
+                if (val !== undefined && val !== null && val !== "") {
+                    const num = Number(String(val).replace(/[^\d.-]/g, ""));
+                    if (!Number.isNaN(num)) return num;
+                }
+            }
+            return null;
+        }
+
+        // 1. 優先讀取本地快取，讓畫面開啟 0.1 秒內就顯示上次的餘額與頭像
+        function loadCachedMember() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return;
+                const cached = JSON.parse(raw);
+                if (cached.userId) {
+                    currentUserId = cached.userId;
+                    document.getElementById('user-id-short').innerText = cached.userId.slice(-4);
+                    renderMemberQRCode(cached.memberCode || cached.userId);
+                }
+                if (cached.name) document.getElementById('user-name').innerText = cached.name;
+                if (cached.pictureUrl) setUserAvatar(cached.pictureUrl);
+                if (cached.balance !== undefined) {
+                    document.getElementById('user-balance').innerText = cached.balance + " 元";
+                }
+                if (cached.couponCount !== undefined) {
+                    currentCouponCount = cached.couponCount;
+                    document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
+                }
+                if (cached.level) applyPageTheme(cached.level);
+            } catch (e) {}
+        }
+
+        function saveCachedMember(patch) {
+            try {
+                const prev = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+                localStorage.setItem(CACHE_KEY, JSON.stringify({ ...prev, ...patch }));
+            } catch (e) {}
+        }
+
         async function initializeLiff() {
             applyPageTheme("尋樂玩家");
-            renderMemberQRCode(currentUserId);
+            loadCachedMember();
 
             const urlParams = new URLSearchParams(window.location.search);
             const testUid = urlParams.get('uid');
@@ -363,22 +411,18 @@
                 }
                 const profile = await liff.getProfile();
                 setUserAvatar(profile.pictureUrl || "");
+                saveCachedMember({
+                    userId: profile.userId,
+                    name: profile.displayName,
+                    pictureUrl: profile.pictureUrl || ""
+                });
                 fetchMemberData(profile.userId, profile.displayName, profile.pictureUrl || "");
             } catch (error) {
                 console.error("LIFF 初始化失敗", error);
-                fetchMemberData("USER", "測試會員", "");
-            }
-        }
-
-        function parseBalance(data) {
-            const candidates = [data.diyBalance, data.balance, data.points];
-            for (const val of candidates) {
-                if (val !== undefined && val !== null && val !== "") {
-                    const num = Number(String(val).replace(/[^\d.-]/g, ""));
-                    if (!Number.isNaN(num)) return num;
+                if (!currentUserId) {
+                    fetchMemberData("USER", "測試會員", "");
                 }
             }
-            return null;
         }
 
         function fetchMemberData(userId, displayName, pictureUrl) {
@@ -388,26 +432,36 @@
             renderMemberQRCode(userId);
             if (pictureUrl) setUserAvatar(pictureUrl);
 
-            fetch(`${GAS_WEB_APP_URL}?action=getMemberAll&uid=${encodeURIComponent(userId)}&userId=${encodeURIComponent(userId)}&name=${encodeURIComponent(displayName)}`)
+            fetch(`${GAS_WEB_APP_URL}?action=getMemberAll&uid=${encodeURIComponent(userId)}&userId=${encodeURIComponent(userId)}&name=${encodeURIComponent(displayName)}&t=${Date.now()}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
-                        if (data.name) document.getElementById('user-name').innerText = data.name;
+                        const finalName = data.name || displayName;
+                        document.getElementById('user-name').innerText = finalName;
                         if (data.pictureUrl) setUserAvatar(data.pictureUrl);
                         if (data.memberCode) renderMemberQRCode(data.memberCode);
 
                         const parsedBal = parseBalance(data);
-                        if (parsedBal !== null) {
-                            const unit = data.diyBalance !== undefined ? " 元" : " 點";
-                            document.getElementById('user-balance').innerText = parsedBal + unit;
-                        }
+                        const finalBal = parsedBal !== null ? parsedBal : 0;
+                        document.getElementById('user-balance').innerText = finalBal + " 元";
 
                         if (typeof data.couponCount === "number") {
                             currentCouponCount = data.couponCount;
                             document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
                         }
 
-                        applyPageTheme(data.level);
+                        const finalLevel = data.level || "尋樂玩家";
+                        applyPageTheme(finalLevel);
+
+                        saveCachedMember({
+                            userId: userId,
+                            name: finalName,
+                            pictureUrl: data.pictureUrl || pictureUrl || "",
+                            balance: finalBal,
+                            couponCount: currentCouponCount,
+                            level: finalLevel,
+                            memberCode: data.memberCode || userId
+                        });
 
                         if (Array.isArray(data.history) && data.history.length > 0) {
                             const historyBox = document.getElementById('history-list');
@@ -423,16 +477,20 @@
                                     </div>
                                 `;
                             }).join("");
+                        } else {
+                            document.getElementById('history-list').innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-60">尚無消費或儲值紀錄</div>`;
                         }
                     } else {
                         currentCouponCount = 0;
+                        document.getElementById('user-balance').innerText = "0 元";
                         document.getElementById('coupon-count').innerText = "0 張";
                         applyPageTheme("尋樂玩家");
                     }
                 })
                 .catch(() => {
-                    currentCouponCount = 2;
-                    document.getElementById('coupon-count').innerText = "2 張";
+                    if (document.getElementById('user-balance').innerText === "-- 元") {
+                        document.getElementById('user-balance').innerText = "0 元";
+                    }
                 });
         }
 
