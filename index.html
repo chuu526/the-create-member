@@ -566,7 +566,7 @@
                 usedCouponIds: usedCouponIds
             });
 
-            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&adminUid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(backendCouponId)}&couponTitle=${encodeURIComponent(title)}`)
+            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(backendCouponId)}&couponTitle=${encodeURIComponent(title)}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data && !data.success && data.message) {
@@ -678,22 +678,40 @@
 
         function renderHistoryList(history) {
             const historyBox = document.getElementById('history-list');
+            historyBox.replaceChildren();
+
             if (Array.isArray(history) && history.length > 0) {
-                historyBox.innerHTML = history.map(item => {
-                    const amt = item.amount > 0 ? `+${item.amount}` : item.amount;
-                    const amtColor = item.amount > 0 ? "text-emerald-600" : "text-rose-500";
-                    return `
-                        <div class="py-3 px-2 flex justify-between items-center">
-                            <div>
-                                <p class="text-sm font-medium">${item.remark}</p>
-                                <p class="text-xs opacity-70">${item.time} | 結餘: ${item.balance}元</p>
-                            </div>
-                            <span class="text-sm font-bold ${amtColor}">${amt}</span>
-                        </div>
-                    `;
-                }).join("");
+                history.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'py-3 px-2 flex justify-between items-center';
+
+                    const infoWrap = document.createElement('div');
+
+                    const remarkEl = document.createElement('p');
+                    remarkEl.className = 'text-sm font-medium';
+                    remarkEl.textContent = String(item?.remark ?? '');
+
+                    const subEl = document.createElement('p');
+                    subEl.className = 'text-xs opacity-70';
+                    subEl.textContent = `${String(item?.time ?? '')} | 結餘: ${String(item?.balance ?? 0)}元`;
+
+                    infoWrap.appendChild(remarkEl);
+                    infoWrap.appendChild(subEl);
+
+                    const rawAmount = Number(item?.amount ?? 0);
+                    const amtEl = document.createElement('span');
+                    amtEl.className = `text-sm font-bold ${rawAmount > 0 ? 'text-emerald-600' : 'text-rose-500'}`;
+                    amtEl.textContent = rawAmount > 0 ? `+${rawAmount}` : String(rawAmount);
+
+                    row.appendChild(infoWrap);
+                    row.appendChild(amtEl);
+                    historyBox.appendChild(row);
+                });
             } else {
-                historyBox.innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>`;
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'py-4 px-2 text-center text-xs opacity-70';
+                emptyEl.textContent = '尚無消費或儲值紀錄';
+                historyBox.appendChild(emptyEl);
             }
         }
 
@@ -742,13 +760,6 @@
 
             if (hasCache && currentUserId) {
                 fetchMemberData(currentUserId, document.getElementById('user-name').innerText, "");
-            }
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const testUid = urlParams.get('uid');
-            if (testUid) {
-                fetchMemberData(testUid, "測試會員", "");
-                return;
             }
 
             try {
