@@ -41,27 +41,21 @@
             position: relative;
             overflow: hidden;
             box-shadow:
-                0 22px 48px -16px rgba(15, 23, 42, 0.28),
-                0 6px 16px -4px rgba(15, 23, 42, 0.12),
-                inset 0 1.5px 0 0 rgba(255, 255, 255, 0.78),
-                inset 0 -1px 0 0 rgba(255, 255, 255, 0.25);
+                0 18px 40px -15px rgba(15, 23, 42, 0.24),
+                0 4px 12px -4px rgba(15, 23, 42, 0.10),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
         }
-        .card-sheen {
+        .silver-subtle-sheen {
             position: absolute;
             inset: 0;
             pointer-events: none;
             z-index: 0;
-            transition: background 0.45s ease, opacity 0.45s ease;
-        }
-        .card-glow-orb {
-            position: absolute;
-            width: 220px;
-            height: 220px;
-            border-radius: 9999px;
-            filter: blur(36px);
-            pointer-events: none;
-            z-index: 0;
-            transition: background 0.45s ease;
+            background: linear-gradient(
+                125deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(203, 213, 225, 0.04) 45%,
+                rgba(148, 163, 184, 0.10) 100%
+            );
         }
         .card-content-layer {
             position: relative;
@@ -89,11 +83,9 @@
     <!-- 主要內容區 -->
     <main class="p-4 max-w-md mx-auto space-y-4">
 
-        <!-- 會員摘要卡 + 金屬光澤渲染 + 右側 QR Code -->
-        <section id="member-summary" class="luxury-card rounded-3xl p-5 backdrop-blur-2xl border transition-all">
-            <div id="card-sheen" class="card-sheen"></div>
-            <div id="card-orb-top" class="card-glow-orb -top-16 -right-12"></div>
-            <div id="card-orb-bottom" class="card-glow-orb -bottom-20 -left-12"></div>
+        <!-- 會員摘要卡 + 右側 QR Code -->
+        <section id="member-summary" class="luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all">
+            <div id="silver-shine" class="silver-subtle-sheen hidden"></div>
 
             <div class="card-content-layer">
                 <div class="flex justify-between items-start gap-3 mb-4">
@@ -120,13 +112,13 @@
                     </div>
                 </div>
 
-                <!-- DIY區專屬等級折扣優惠橫幅 -->
-                <div id="tier-perk-box" class="mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2">
+                <!-- DIY區專屬等級折扣優惠橫幅（點擊可查看全等級折扣表） -->
+                <div id="tier-perk-box" onclick="openTierModal()" role="button" tabindex="0" class="mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="text-base shrink-0">🎨</span>
                         <div class="min-w-0">
                             <p id="tier-perk-title" class="text-xs font-extrabold tracking-tight truncate">儲值餘額達 $1,000 升白銀享 DIY區 95 折</p>
-                            <p id="tier-perk-desc" class="text-[11px] opacity-75 truncate">DIY區：白銀95折 · 黃金88折 · 皇家75折</p>
+                            <p id="tier-perk-desc" class="text-[11px] opacity-75 truncate">點擊查看各會員等級 DIY 折扣優惠</p>
                         </div>
                     </div>
                     <span id="tier-discount-tag" class="text-xs font-black px-2.5 py-1 rounded-xl shrink-0">DIY無折扣</span>
@@ -187,8 +179,30 @@
             </div>
         </section>
 
-        <!-- 分頁 2：消費紀錄 -->
+        <!-- 分頁 2：消費紀錄 + 今日統計 -->
         <section id="tab-history" class="space-y-3 hidden">
+            <!-- 今日統計卡片 -->
+            <div id="today-stats-card" class="rounded-2xl p-3.5 backdrop-blur-xl border shadow-sm">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold tracking-wide">📊 今日統計</span>
+                    <span id="today-date-label" class="text-[11px] opacity-65"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="rounded-xl p-2 bg-black/5">
+                        <p class="text-[10px] opacity-70">今日儲值</p>
+                        <p id="stat-today-topup" class="text-sm font-extrabold text-emerald-600 mt-0.5">+$0</p>
+                    </div>
+                    <div class="rounded-xl p-2 bg-black/5">
+                        <p class="text-[10px] opacity-70">今日扣款</p>
+                        <p id="stat-today-spent" class="text-sm font-extrabold text-rose-500 mt-0.5">$0</p>
+                    </div>
+                    <div class="rounded-xl p-2 bg-black/5">
+                        <p class="text-[10px] opacity-70">今日兌換券</p>
+                        <p id="stat-today-coupons" class="text-sm font-extrabold mt-0.5">0 張</p>
+                    </div>
+                </div>
+            </div>
+
             <h3 id="section-title-history" class="text-xs font-semibold tracking-wider px-1">近期消費與儲值異動</h3>
             <div id="history-list" class="rounded-2xl shadow-sm divide-y p-2 backdrop-blur-xl border">
                 <div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>
@@ -196,6 +210,55 @@
         </section>
 
     </main>
+
+    <!-- 全等級 DIY 折扣一覽彈窗 -->
+    <div id="tier-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeTierModal()">
+        <div class="bg-white text-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="inline-block text-[10px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">THE創 DIY 區</span>
+                    <h3 class="text-base font-extrabold mt-1">各會員等級折扣優惠</h3>
+                </div>
+                <button type="button" onclick="closeTierModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1">✕</button>
+            </div>
+
+            <div class="space-y-2 text-xs">
+                <div id="tier-row-一般會員" class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div>
+                        <p class="font-bold">一般會員</p>
+                        <p class="text-[11px] text-slate-500">初始等級（餘額未滿 $1,000）</p>
+                    </div>
+                    <span class="font-extrabold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">無折扣</span>
+                </div>
+
+                <div id="tier-row-白銀會員" class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div>
+                        <p class="font-bold">白銀會員</p>
+                        <p class="text-[11px] text-slate-500">儲值餘額達 $1,000 解鎖</p>
+                    </div>
+                    <span class="font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-white">DIY 95 折</span>
+                </div>
+
+                <div id="tier-row-黃金會員" class="flex items-center justify-between p-2.5 rounded-xl border border-amber-200 bg-amber-50/60">
+                    <div>
+                        <p class="font-bold">黃金會員</p>
+                        <p class="text-[11px] text-amber-800/75">儲值餘額達 $2,000 解鎖</p>
+                    </div>
+                    <span class="font-extrabold px-2.5 py-1 rounded-lg bg-amber-600 text-white">DIY 88 折</span>
+                </div>
+
+                <div id="tier-row-皇家會員" class="flex items-center justify-between p-2.5 rounded-xl border border-zinc-800 bg-zinc-900 text-white">
+                    <div>
+                        <p class="font-bold text-amber-300">皇家會員</p>
+                        <p class="text-[11px] text-zinc-300">儲值餘額達 $3,000 解鎖</p>
+                    </div>
+                    <span class="font-extrabold px-2.5 py-1 rounded-lg bg-amber-400 text-zinc-950">DIY 75 折</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeTierModal()" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">知道了</button>
+        </div>
+    </div>
 
     <!-- 優惠券雙重確認彈窗（免密碼，避免誤按） -->
     <div id="redeem-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
@@ -216,7 +279,7 @@
     <script>
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v9";
+        const CACHE_KEY = "thechuang_diy_member_cache_v11";
 
         const PAGE_THEMES = {
             "一般會員": {
@@ -224,16 +287,13 @@
                 bgFallbackColor: "#e2e8f0",
                 subTitle: "MEMBER TIER",
                 perkTitle: "儲值餘額達 $1,000 升白銀享 DIY區 95 折",
-                perkDesc: "DIY區：白銀95折 · 黃金88折 · 皇家75折",
+                perkDesc: "點擊查看各會員等級 DIY 折扣優惠",
                 discountTag: "DIY無折扣",
                 perkBox: "bg-slate-900/5 border-slate-900/10 text-slate-800",
                 discountBadge: "bg-slate-200/80 text-slate-700",
                 header: "bg-white/85 text-slate-900 border-white/75",
-                summary: "text-slate-900 border-white/90",
-                cardSurface: "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(241,245,249,0.88) 52%, rgba(226,232,240,0.92) 100%)",
-                cardSheen: "linear-gradient(115deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.12) 38%, rgba(148,163,184,0.14) 68%, rgba(255,255,255,0.5) 100%)",
-                orbTop: "rgba(148, 163, 184, 0.25)",
-                orbBottom: "rgba(255, 255, 255, 0.65)",
+                summary: "bg-white/85 text-slate-900 border-white/80",
+                isSilver: false,
                 idBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
                 divider: "border-slate-900/10",
                 valueText: "text-slate-900",
@@ -242,48 +302,42 @@
                 tabActive: "bg-slate-900 text-white shadow-sm",
                 tabInactive: "text-slate-700",
                 sectionTitle: "text-slate-800",
-                cardItem: "bg-white/95 text-slate-900 border-white"
+                cardItem: "bg-white/92 text-slate-900 border-white"
             },
             "白銀會員": {
                 bgImage: "url('card-white.jpg')",
                 bgFallbackColor: "#cbd5e1",
                 subTitle: "SILVER TIER",
                 perkTitle: "白銀會員專屬 · DIY區消費享 95 折",
-                perkDesc: "儲值餘額達 $2,000 升黃金享 DIY區 88 折",
+                perkDesc: "點擊查看各會員等級 DIY 折扣優惠",
                 discountTag: "DIY 95折",
-                perkBox: "bg-slate-500/10 border-slate-400/35 text-slate-900",
-                discountBadge: "bg-gradient-to-r from-slate-800 to-slate-600 text-white",
+                perkBox: "bg-slate-600/10 border-slate-400/40 text-slate-900",
+                discountBadge: "bg-slate-800 text-white",
                 header: "bg-white/85 text-slate-900 border-white/75",
-                summary: "text-slate-900 border-slate-200/95",
-                cardSurface: "linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(226,232,240,0.9) 46%, rgba(203,213,225,0.94) 100%)",
-                cardSheen: "linear-gradient(120deg, rgba(255,255,255,0.85) 0%, rgba(248,250,252,0.18) 35%, rgba(100,116,139,0.18) 65%, rgba(255,255,255,0.65) 100%)",
-                orbTop: "rgba(148, 163, 184, 0.35)",
-                orbBottom: "rgba(226, 232, 240, 0.7)",
-                idBox: "bg-slate-800/10 text-slate-800 border border-slate-500/20",
-                divider: "border-slate-900/12",
+                summary: "bg-slate-200/75 text-slate-900 border-slate-300/90",
+                isSilver: true,
+                idBox: "bg-slate-700/10 text-slate-800 border border-slate-500/20",
+                divider: "border-slate-700/15",
                 valueText: "text-slate-900",
-                badge: "bg-gradient-to-r from-slate-100 to-slate-200 text-slate-900 border-slate-300",
+                badge: "bg-slate-100/95 text-slate-800 border-slate-300",
                 tabBar: "bg-white/85 border-white/80 text-slate-700",
                 tabActive: "bg-slate-800 text-white shadow-sm",
                 tabInactive: "text-slate-700",
                 sectionTitle: "text-slate-800",
-                cardItem: "bg-white/95 text-slate-900 border-white"
+                cardItem: "bg-white/92 text-slate-900 border-white"
             },
             "黃金會員": {
                 bgImage: "url('card-gold.jpg')",
                 bgFallbackColor: "#f59e0b",
                 subTitle: "GOLD TIER",
                 perkTitle: "黃金會員專屬 · DIY區消費享 88 折",
-                perkDesc: "儲值餘額達 $3,000 升皇家享 DIY區 75 折",
+                perkDesc: "點擊查看各會員等級 DIY 折扣優惠",
                 discountTag: "DIY 88折",
-                perkBox: "bg-amber-500/15 border-amber-400/45 text-amber-950",
-                discountBadge: "bg-gradient-to-r from-amber-900 to-amber-700 text-amber-50",
+                perkBox: "bg-amber-500/15 border-amber-400/40 text-amber-950",
+                discountBadge: "bg-amber-900 text-amber-50",
                 header: "bg-[#fffaf0]/88 text-amber-950 border-amber-200/80",
-                summary: "text-amber-950 border-amber-300/90",
-                cardSurface: "linear-gradient(135deg, rgba(255,253,245,0.96) 0%, rgba(254,243,199,0.9) 48%, rgba(253,230,138,0.88) 100%)",
-                cardSheen: "linear-gradient(120deg, rgba(255,255,255,0.85) 0%, rgba(254,240,138,0.2) 38%, rgba(217,119,6,0.16) 68%, rgba(255,251,235,0.65) 100%)",
-                orbTop: "rgba(245, 158, 11, 0.32)",
-                orbBottom: "rgba(253, 224, 71, 0.35)",
+                summary: "bg-[#fffdf8]/88 text-amber-950 border-amber-200/85",
+                isSilver: false,
                 idBox: "bg-amber-900/10 text-amber-950 border border-amber-900/15",
                 divider: "border-amber-950/15",
                 valueText: "text-amber-950",
@@ -292,23 +346,20 @@
                 tabActive: "bg-amber-900 text-amber-50 shadow-sm",
                 tabInactive: "text-amber-900/80",
                 sectionTitle: "text-amber-950",
-                cardItem: "bg-[#fffdf8]/95 text-amber-950 border-amber-200"
+                cardItem: "bg-[#fffdf8]/92 text-amber-950 border-amber-200"
             },
             "皇家會員": {
                 bgImage: "url('card-black.jpg')",
                 bgFallbackColor: "#09090b",
                 subTitle: "ROYAL VIP TIER",
                 perkTitle: "皇家會員最高禮遇 · DIY區消費享 75 折",
-                perkDesc: "已解鎖 The創 DIY區 最高等級專屬折扣",
+                perkDesc: "點擊查看各會員等級 DIY 折扣優惠",
                 discountTag: "DIY 75折",
                 perkBox: "bg-amber-400/15 border-amber-400/35 text-amber-100",
-                discountBadge: "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950",
+                discountBadge: "bg-amber-400 text-zinc-950",
                 header: "bg-black/75 text-white border-amber-400/25",
-                summary: "text-white border-amber-400/45",
-                cardSurface: "linear-gradient(135deg, rgba(24,24,27,0.92) 0%, rgba(9,9,11,0.88) 52%, rgba(39,39,42,0.92) 100%)",
-                cardSheen: "linear-gradient(120deg, rgba(251,191,36,0.22) 0%, rgba(255,255,255,0.06) 36%, rgba(245,158,11,0.12) 68%, rgba(253,224,71,0.2) 100%)",
-                orbTop: "rgba(245, 158, 11, 0.28)",
-                orbBottom: "rgba(251, 191, 36, 0.16)",
+                summary: "bg-zinc-950/80 text-white border-amber-400/35",
+                isSilver: false,
                 idBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
                 divider: "border-white/15",
                 valueText: "text-amber-300",
@@ -317,7 +368,7 @@
                 tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
                 tabInactive: "text-gray-300",
                 sectionTitle: "text-amber-200",
-                cardItem: "bg-zinc-900/92 text-white border-white/15"
+                cardItem: "bg-zinc-900/90 text-white border-white/15"
             }
         };
 
@@ -327,8 +378,70 @@
         let currentCouponCount = 2;
         let currentBirthday = "";
         let usedCouponIds = {};
+        let todayRedeemedCount = 0;
         let selectedCoupon = null;
         let lastAppliedBgImage = "";
+
+        function getTodayKey() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function getTodayDisplaySlash() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${yyyy}/${mm}/${dd}`;
+        }
+
+        function updateTodayStats(history, backendTodayCoupons) {
+            const todayKey = getTodayKey();
+            const todaySlash = getTodayDisplaySlash();
+            document.getElementById("today-date-label").innerText = todaySlash;
+
+            let topupSum = 0;
+            let spentSum = 0;
+
+            if (Array.isArray(history)) {
+                history.forEach(item => {
+                    const tStr = String(item.time || "");
+                    if (tStr.startsWith(todaySlash) || tStr.startsWith(todayKey)) {
+                        const amt = Number(item.amount || 0);
+                        if (amt > 0) topupSum += amt;
+                        if (amt < 0) spentSum += Math.abs(amt);
+                    }
+                });
+            }
+
+            const couponTotal = typeof backendTodayCoupons === "number"
+                ? backendTodayCoupons
+                : todayRedeemedCount;
+
+            document.getElementById("stat-today-topup").innerText = `+$${topupSum.toLocaleString()}`;
+            document.getElementById("stat-today-spent").innerText = `-$${spentSum.toLocaleString()}`;
+            document.getElementById("stat-today-coupons").innerText = `${couponTotal} 張`;
+        }
+
+        function openTierModal() {
+            ["一般會員", "白銀會員", "黃金會員", "皇家會員"].forEach(lv => {
+                const row = document.getElementById(`tier-row-${lv}`);
+                if (!row) return;
+                if (lv === currentLevel) {
+                    row.classList.add("ring-2", "ring-amber-400");
+                } else {
+                    row.classList.remove("ring-2", "ring-amber-400");
+                }
+            });
+            document.getElementById("tier-modal").classList.remove("hidden");
+        }
+
+        function closeTierModal() {
+            document.getElementById("tier-modal").classList.add("hidden");
+        }
 
         function setUserAvatar(pictureUrl) {
             const img = document.getElementById("user-avatar");
@@ -510,6 +623,7 @@
             const btnEl = document.getElementById(`coupon-btn-${id}`);
 
             usedCouponIds[id] = true;
+            todayRedeemedCount += 1;
             if (cardEl) cardEl.classList.add("opacity-50");
             if (btnEl) {
                 btnEl.innerText = "已核銷";
@@ -522,9 +636,13 @@
                 document.getElementById("coupon-count").innerText = currentCouponCount + " 張";
             }
 
+            document.getElementById("stat-today-coupons").innerText = `${todayRedeemedCount} 張`;
+
             saveCachedMember({
                 couponCount: currentCouponCount,
-                usedCouponIds: usedCouponIds
+                usedCouponIds: usedCouponIds,
+                todayStatsDate: getTodayKey(),
+                todayRedeemedCount: todayRedeemedCount
             });
 
             fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&adminUid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(backendCouponId)}&couponTitle=${encodeURIComponent(title)}`)
@@ -564,23 +682,23 @@
             }
 
             document.getElementById("bg-soft-blend").style.background =
-                "radial-gradient(circle at 50% 25%, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.12) 100%)";
+                "radial-gradient(circle at 50% 25%, rgba(255,255,255,0.05) 0%, rgba(15,23,42,0.10) 100%)";
 
             document.getElementById('top-header').className = `backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
+            document.getElementById('member-summary').className = `luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all ${t.summary}`;
 
-            const summaryEl = document.getElementById('member-summary');
-            summaryEl.className = `luxury-card rounded-3xl p-5 backdrop-blur-2xl border transition-all ${t.summary}`;
-            summaryEl.style.background = t.cardSurface;
-
-            document.getElementById('card-sheen').style.background = t.cardSheen;
-            document.getElementById('card-orb-top').style.background = t.orbTop;
-            document.getElementById('card-orb-bottom').style.background = t.orbBottom;
+            const silverShine = document.getElementById('silver-shine');
+            if (t.isSilver) {
+                silverShine.classList.remove('hidden');
+            } else {
+                silverShine.classList.add('hidden');
+            }
 
             document.getElementById('card-sub').innerText = t.subTitle;
             document.getElementById('card-id-box').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
             document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
 
-            document.getElementById('tier-perk-box').className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 ${t.perkBox}`;
+            document.getElementById('tier-perk-box').className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
             document.getElementById('tier-perk-title').innerText = t.perkTitle;
             document.getElementById('tier-perk-desc').innerText = t.perkDesc;
             const discountTag = document.getElementById('tier-discount-tag');
@@ -596,6 +714,7 @@
             badge.className = `text-xs font-semibold px-3 py-1 rounded-full border tracking-wide ${t.badge}`;
 
             document.getElementById('tab-switcher').className = `flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm ${t.tabBar}`;
+            document.getElementById('today-stats-card').className = `rounded-2xl p-3.5 backdrop-blur-xl border shadow-sm ${t.cardItem}`;
             document.getElementById('section-title-coupons').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
             document.getElementById('section-title-history').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
 
@@ -669,6 +788,9 @@
                 const raw = localStorage.getItem(CACHE_KEY);
                 if (!raw) return false;
                 const cached = JSON.parse(raw);
+                if (cached.todayStatsDate === getTodayKey() && typeof cached.todayRedeemedCount === "number") {
+                    todayRedeemedCount = cached.todayRedeemedCount;
+                }
                 if (cached.userId) {
                     currentUserId = cached.userId;
                     document.getElementById('user-id-short').innerText = cached.userId.slice(-4);
@@ -688,7 +810,8 @@
                 }
                 if (cached.level) applyPageTheme(cached.level);
                 updateBirthdayAndCouponState(cached.birthday || "", null);
-                if (cached.history) renderHistoryList(cached.history);
+                renderHistoryList(cached.history || []);
+                updateTodayStats(cached.history || [], null);
                 return Boolean(cached.userId);
             } catch (e) {
                 return false;
@@ -705,6 +828,7 @@
         async function initializeLiff() {
             applyPageTheme("一般會員");
             updateBirthdayAndCouponState("", null);
+            updateTodayStats([], null);
             const hasCache = loadCachedMember();
 
             if (hasCache && currentUserId) {
@@ -766,10 +890,15 @@
                             document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
                         }
 
+                        if (typeof data.todayRedeemedCount === "number") {
+                            todayRedeemedCount = data.todayRedeemedCount;
+                        }
+
                         const finalLevel = data.level || "一般會員";
                         applyPageTheme(finalLevel);
                         updateBirthdayAndCouponState(data.birthday || "", data.coupons || null);
                         renderHistoryList(data.history || []);
+                        updateTodayStats(data.history || [], typeof data.todayRedeemedCount === "number" ? data.todayRedeemedCount : null);
 
                         saveCachedMember({
                             userId: userId,
@@ -780,7 +909,9 @@
                             level: finalLevel,
                             birthday: data.birthday || "",
                             usedCouponIds: usedCouponIds,
-                            history: data.history || []
+                            history: data.history || [],
+                            todayStatsDate: getTodayKey(),
+                            todayRedeemedCount: todayRedeemedCount
                         });
                     }
                 })
