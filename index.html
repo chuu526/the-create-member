@@ -73,9 +73,14 @@
                     <div class="min-w-0">
                         <p id="card-sub" class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">MEMBER TIER</p>
                         <h2 id="user-name" class="text-xl font-extrabold tracking-tight mt-0.5 truncate">The創會員</h2>
-                        <span id="card-id-box" class="inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
-                            ID: <span id="user-id-short">----</span>
-                        </span>
+                        <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                            <span id="card-id-box" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+                                ID: <span id="user-id-short">----</span>
+                            </span>
+                            <span id="birthday-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+                                🎂 生日未設定
+                            </span>
+                        </div>
                     </div>
                 </div>
 
@@ -87,7 +92,7 @@
             </div>
 
             <!-- DIY區專屬等級折扣優惠橫幅 -->
-            <div id="tier-perk-box" class="mb-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2">
+            <div id="tier-perk-box" class="mb-3 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="text-base shrink-0">🎨</span>
                     <div class="min-w-0">
@@ -96,6 +101,24 @@
                     </div>
                 </div>
                 <span id="tier-discount-tag" class="text-xs font-black px-2.5 py-1 rounded-xl shrink-0">DIY無折扣</span>
+            </div>
+
+            <!-- 會員生日設定 / 顯示區 -->
+            <div id="birthday-box" class="mb-4 px-3.5 py-2.5 rounded-2xl border space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-sm shrink-0">🎂</span>
+                        <span id="birthday-status-text" class="text-xs font-bold truncate">設定生日享當月壽星 85 折禮遇</span>
+                    </div>
+                    <span id="birthday-month-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0">未設定</span>
+                </div>
+
+                <div id="birthday-form" class="flex items-center gap-2">
+                    <input type="date" id="birthday-input" class="flex-1 text-xs bg-white/95 text-slate-900 border border-slate-300/80 rounded-xl px-3 py-2 focus:outline-none">
+                    <button type="button" id="birthday-save-btn" onclick="saveBirthday()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-900 text-white shrink-0 shadow-sm">
+                        儲存生日
+                    </button>
+                </div>
             </div>
 
             <div id="card-divider" class="grid grid-cols-2 gap-4 pt-3.5 border-t">
@@ -120,15 +143,20 @@
         <section id="tab-coupons" class="space-y-3">
             <h3 id="section-title-coupons" class="text-xs font-semibold tracking-wider px-1">我的可用票券</h3>
 
+            <!-- 生日專屬券：依客人生日月份顯示可用期間，限當月使用 -->
             <div id="coupon-card-CP01" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-amber-500 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
                 <div class="pr-2">
-                    <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
-                    <h4 class="font-bold text-sm mt-1.5 tracking-tight">壽星獨享 85 折優惠券</h4>
-                    <p class="text-xs opacity-75 mt-0.5">有效期限：2026-12-31</p>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
+                        <span id="cp01-month-badge" class="text-[10px] bg-amber-500/15 text-amber-700 px-2 py-0.5 rounded-full font-bold">限生日當月</span>
+                    </div>
+                    <h4 id="cp01-title" class="font-bold text-sm mt-1.5 tracking-tight">壽星獨享 85 折優惠券</h4>
+                    <p id="cp01-valid-text" class="text-xs opacity-75 mt-0.5">請先設定生日，限生日當月使用</p>
                 </div>
-                <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', '壽星獨享 85 折優惠券')" class="bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
+                <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', document.getElementById('cp01-title').innerText)" class="bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
             </div>
 
+            <!-- 一般滿額折價券 -->
             <div id="coupon-card-CP02" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-purple-600 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
                 <div class="pr-2">
                     <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tracking-wide">滿額折價</span>
@@ -149,32 +177,26 @@
 
     </main>
 
-    <!-- 店員核銷確認彈窗 -->
+    <!-- 優惠券雙重確認彈窗（免密碼，避免誤按） -->
     <div id="redeem-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-white text-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
             <div class="text-center">
-                <span class="inline-block text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">門市核銷確認</span>
+                <span class="inline-block text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">使用優惠券確認</span>
                 <h3 id="modal-coupon-title" class="text-lg font-bold mt-2">優惠券名稱</h3>
-                <p class="text-xs text-slate-500 mt-1">請將手機出示給店員輸入核銷密碼，確認後即無法復原。</p>
-            </div>
-
-            <div>
-                <input type="password" inputmode="numeric" maxlength="6" id="staff-pin-input" placeholder="請店員輸入核銷密碼" class="w-full text-center tracking-widest text-lg font-bold border border-slate-300 rounded-xl py-2.5 px-3 focus:outline-none focus:border-amber-500">
-                <p id="redeem-error" class="text-xs text-red-500 text-center mt-1.5 hidden">密碼錯誤，請重新輸入</p>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">確定要現在使用這張優惠券嗎？<br>按下「確定使用」後即完成核銷且無法復原。</p>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="closeRedeemModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">取消</button>
-                <button type="button" onclick="confirmRedeem()" class="py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold">確認核銷</button>
+                <button type="button" onclick="closeRedeemModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">先不要</button>
+                <button type="button" onclick="confirmRedeem()" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">確定使用</button>
             </div>
         </div>
     </div>
 
     <script>
-        const STAFF_PIN = "8888";
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v6";
+        const CACHE_KEY = "thechuang_diy_member_cache_v7";
 
         const PAGE_THEMES = {
             "一般會員": {
@@ -267,6 +289,8 @@
         let currentTab = "coupons";
         let currentUserId = "";
         let currentCouponCount = 2;
+        let currentBirthday = "";
+        let usedCouponIds = {};
         let selectedCoupon = null;
         let lastAppliedBgImage = "";
 
@@ -295,11 +319,154 @@
             });
         }
 
+        function getBirthMonthFromStr(bday) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(bday || ""))) return null;
+            return Number(String(bday).slice(5, 7));
+        }
+
+        function updateBirthdayAndCouponState(birthdayStr, backendCoupons) {
+            const cleanBday = /^\d{4}-\d{2}-\d{2}$/.test(String(birthdayStr || "")) ? String(birthdayStr) : "";
+            currentBirthday = cleanBday;
+
+            const birthMonth = getBirthMonthFromStr(cleanBday);
+            const currentMonth = new Date().getMonth() + 1;
+            const isBirthMonthNow = birthMonth !== null && birthMonth === currentMonth;
+
+            // 若後端有回傳 coupons 已使用狀態，同步紀錄
+            if (Array.isArray(backendCoupons)) {
+                backendCoupons.forEach(item => {
+                    if (item && item.used) {
+                        if (item.id === "BDAY_GIFT" || item.id === "CP01") usedCouponIds["CP01"] = true;
+                        if (item.id === "WELCOME_NEW" || item.id === "CP02") usedCouponIds["CP02"] = true;
+                    }
+                });
+            }
+
+            // 更新生日顯示與輸入框
+            const chip = document.getElementById("birthday-chip");
+            const statusText = document.getElementById("birthday-status-text");
+            const monthTag = document.getElementById("birthday-month-tag");
+            const form = document.getElementById("birthday-form");
+
+            if (cleanBday && birthMonth) {
+                chip.innerText = `🎂 ${birthMonth}月壽星`;
+                statusText.innerText = `會員生日：${cleanBday}`;
+                monthTag.innerText = `${birthMonth} 月生日`;
+                form.classList.add("hidden");
+            } else {
+                chip.innerText = "🎂 生日未設定";
+                statusText.innerText = "設定生日享當月壽星 85 折禮遇";
+                monthTag.innerText = "未設定";
+                form.classList.remove("hidden");
+            }
+
+            // 更新 CP01 生日優惠券（先顯示，日期顯示客人生日月份，限當月使用）
+            const cp01Card = document.getElementById("coupon-card-CP01");
+            const cp01Btn = document.getElementById("coupon-btn-CP01");
+            const cp01Title = document.getElementById("cp01-title");
+            const cp01Valid = document.getElementById("cp01-valid-text");
+            const cp01Badge = document.getElementById("cp01-month-badge");
+
+            if (birthMonth) {
+                cp01Title.innerText = `${birthMonth}月壽星獨享 85 折優惠券`;
+                cp01Badge.innerText = `限 ${birthMonth} 月使用`;
+                cp01Valid.innerText = isBirthMonthNow
+                    ? `有效期間：${birthMonth} 月生日當月（本月可使用）`
+                    : `有效期間：限 ${birthMonth} 月生日當月使用`;
+            } else {
+                cp01Title.innerText = "壽星獨享 85 折優惠券";
+                cp01Badge.innerText = "限生日當月";
+                cp01Valid.innerText = "有效期間：設定生日後顯示對應月份（限當月使用）";
+            }
+
+            if (usedCouponIds["CP01"]) {
+                cp01Card.classList.add("opacity-50");
+                cp01Btn.innerText = "已核銷";
+                cp01Btn.disabled = true;
+                cp01Btn.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
+            } else if (!birthMonth) {
+                cp01Card.classList.remove("opacity-50");
+                cp01Btn.innerText = "先設生日";
+                cp01Btn.disabled = true;
+                cp01Btn.className = "bg-slate-400/80 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
+            } else if (!isBirthMonthNow) {
+                cp01Card.classList.remove("opacity-50");
+                cp01Btn.innerText = `限 ${birthMonth} 月使用`;
+                cp01Btn.disabled = true;
+                cp01Btn.className = "bg-slate-400/80 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
+            } else {
+                cp01Card.classList.remove("opacity-50");
+                cp01Btn.innerText = "使用";
+                cp01Btn.disabled = false;
+                cp01Btn.className = "bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0";
+            }
+
+            // 更新 CP02 狀態
+            if (usedCouponIds["CP02"]) {
+                const cp02Card = document.getElementById("coupon-card-CP02");
+                const cp02Btn = document.getElementById("coupon-btn-CP02");
+                if (cp02Card) cp02Card.classList.add("opacity-50");
+                if (cp02Btn) {
+                    cp02Btn.innerText = "已核銷";
+                    cp02Btn.disabled = true;
+                    cp02Btn.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
+                }
+            }
+        }
+
+        async function saveBirthday() {
+            const inputEl = document.getElementById("birthday-input");
+            const btnEl = document.getElementById("birthday-save-btn");
+            const bday = String(inputEl.value || "").trim();
+
+            if (!currentUserId) {
+                alert("尚未取得會員資料，請稍候再試");
+                return;
+            }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(bday)) {
+                alert("請先選擇完整的出生年月日");
+                return;
+            }
+
+            btnEl.disabled = true;
+            btnEl.innerText = "儲存中...";
+
+            try {
+                const res = await fetch(`${GAS_WEB_APP_URL}?action=updateBirthday&uid=${encodeURIComponent(currentUserId)}&birthday=${encodeURIComponent(bday)}`);
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message || "儲存生日失敗");
+                    btnEl.disabled = false;
+                    btnEl.innerText = "儲存生日";
+                    return;
+                }
+
+                updateBirthdayAndCouponState(data.birthday || bday, data.coupons || null);
+                saveCachedMember({ birthday: data.birthday || bday });
+                alert(`✅ 生日已設定為 ${data.birthday || bday}`);
+            } catch (e) {
+                alert("網路連線失敗，請稍後再試");
+                btnEl.disabled = false;
+                btnEl.innerText = "儲存生日";
+            }
+        }
+
         function openRedeemModal(couponId, couponTitle) {
+            if (couponId === "CP01") {
+                const bMonth = getBirthMonthFromStr(currentBirthday);
+                const curMonth = new Date().getMonth() + 1;
+                if (!bMonth) {
+                    alert("請先在上方設定會員生日");
+                    return;
+                }
+                if (bMonth !== curMonth) {
+                    alert(`此優惠券限 ${bMonth} 月生日當月使用`);
+                    return;
+                }
+            }
+
             selectedCoupon = { id: couponId, title: couponTitle };
             document.getElementById("modal-coupon-title").innerText = couponTitle;
-            document.getElementById("staff-pin-input").value = "";
-            document.getElementById("redeem-error").classList.add("hidden");
             document.getElementById("redeem-modal").classList.remove("hidden");
         }
 
@@ -310,16 +477,13 @@
 
         function confirmRedeem() {
             if (!selectedCoupon) return;
-            const pin = document.getElementById("staff-pin-input").value.trim();
-            if (pin !== STAFF_PIN) {
-                document.getElementById("redeem-error").classList.remove("hidden");
-                return;
-            }
 
             const { id, title } = selectedCoupon;
+            const backendCouponId = id === "CP01" ? "BDAY_GIFT" : id;
             const cardEl = document.getElementById(`coupon-card-${id}`);
             const btnEl = document.getElementById(`coupon-btn-${id}`);
 
+            usedCouponIds[id] = true;
             if (cardEl) cardEl.classList.add("opacity-50");
             if (btnEl) {
                 btnEl.innerText = "已核銷";
@@ -332,11 +496,22 @@
                 document.getElementById("coupon-count").innerText = currentCouponCount + " 張";
             }
 
-            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&adminUid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(id)}&couponTitle=${encodeURIComponent(title)}`)
+            saveCachedMember({
+                couponCount: currentCouponCount,
+                usedCouponIds: usedCouponIds
+            });
+
+            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&adminUid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(backendCouponId)}&couponTitle=${encodeURIComponent(title)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && !data.success && data.message) {
+                        alert(data.message);
+                    }
+                })
                 .catch(() => {});
 
             closeRedeemModal();
-            alert(`✅ 已完成核銷：${title}`);
+            alert(`✅ 已完成使用：${title}`);
         }
 
         function normalizeLevel(levelName) {
@@ -368,14 +543,18 @@
             document.getElementById('top-header').className = `backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
             document.getElementById('member-summary').className = `luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all ${t.summary}`;
             document.getElementById('card-sub').innerText = t.subTitle;
-            document.getElementById('card-id-box').className = `inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
+            document.getElementById('card-id-box').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
+            document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
 
-            document.getElementById('tier-perk-box').className = `mb-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 ${t.perkBox}`;
+            document.getElementById('tier-perk-box').className = `mb-3 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 ${t.perkBox}`;
             document.getElementById('tier-perk-title').innerText = t.perkTitle;
             document.getElementById('tier-perk-desc').innerText = t.perkDesc;
             const discountTag = document.getElementById('tier-discount-tag');
             discountTag.innerText = t.discountTag;
             discountTag.className = `text-xs font-black px-2.5 py-1 rounded-xl shrink-0 ${t.discountBadge}`;
+
+            document.getElementById('birthday-box').className = `mb-4 px-3.5 py-2.5 rounded-2xl border space-y-2 ${t.perkBox}`;
+            document.getElementById('birthday-month-tag').className = `text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${t.discountBadge}`;
 
             document.getElementById('card-divider').className = `grid grid-cols-2 gap-4 pt-3.5 border-t ${t.divider}`;
             document.getElementById('user-balance').className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
@@ -438,13 +617,14 @@
             if (Array.isArray(history) && history.length > 0) {
                 historyBox.innerHTML = history.map(item => {
                     const amt = item.amount > 0 ? `+${item.amount}` : item.amount;
+                    const amtColor = item.amount > 0 ? "text-emerald-600" : "text-rose-500";
                     return `
                         <div class="py-3 px-2 flex justify-between items-center">
                             <div>
                                 <p class="text-sm font-medium">${item.remark}</p>
                                 <p class="text-xs opacity-70">${item.time} | 結餘: ${item.balance}元</p>
                             </div>
-                            <span class="text-sm font-bold text-emerald-600">${amt}</span>
+                            <span class="text-sm font-bold ${amtColor}">${amt}</span>
                         </div>
                     `;
                 }).join("");
@@ -472,7 +652,11 @@
                     currentCouponCount = cached.couponCount;
                     document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
                 }
+                if (cached.usedCouponIds) {
+                    usedCouponIds = cached.usedCouponIds;
+                }
                 if (cached.level) applyPageTheme(cached.level);
+                updateBirthdayAndCouponState(cached.birthday || "", null);
                 if (cached.history) renderHistoryList(cached.history);
                 return Boolean(cached.userId);
             } catch (e) {
@@ -489,6 +673,7 @@
 
         async function initializeLiff() {
             applyPageTheme("一般會員");
+            updateBirthdayAndCouponState("", null);
             const hasCache = loadCachedMember();
 
             if (hasCache && currentUserId) {
@@ -552,6 +737,7 @@
 
                         const finalLevel = data.level || "一般會員";
                         applyPageTheme(finalLevel);
+                        updateBirthdayAndCouponState(data.birthday || "", data.coupons || null);
                         renderHistoryList(data.history || []);
 
                         saveCachedMember({
@@ -561,6 +747,8 @@
                             balance: finalBal,
                             couponCount: currentCouponCount,
                             level: finalLevel,
+                            birthday: data.birthday || "",
+                            usedCouponIds: usedCouponIds,
                             history: data.history || []
                         });
                     }
