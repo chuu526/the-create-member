@@ -100,9 +100,9 @@
                                 </span>
                             </div>
                             <div class="mt-1.5">
-                                <span id="level-expiry-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap select-none">
+                                <button type="button" id="level-expiry-chip" onclick="openKeepRuleModal()" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer active:scale-[0.98] transition">
                                     ⏳ 尚無異動紀錄
-                                </span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -137,7 +137,7 @@
                 <div id="card-divider" class="grid grid-cols-2 gap-4 pt-3.5 border-t">
                     <div>
                         <p class="text-[11px] font-medium opacity-70">儲值金</p>
-                        <p id="user-balance" class="text-xl font-black tracking-tight mt-0.5">0 元</p>
+                        <p id="user-balance" class="text-xl font-black tracking-tight mt-0.5 opacity-60">-- 元</p>
                     </div>
                     <div>
                         <p class="text-[11px] font-medium opacity-70">有效優惠券</p>
@@ -191,6 +191,25 @@
 
     </main>
 
+    <!-- 等級維持規則說明彈窗 -->
+    <div id="keep-rule-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeKeepRuleModal()">
+        <div class="bg-white text-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">等級維持說明</span>
+                    <h3 id="keep-rule-title" class="text-base font-extrabold mt-1">會員等級維持日</h3>
+                </div>
+                <button type="button" onclick="closeKeepRuleModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1">✕</button>
+            </div>
+
+            <div class="rounded-xl bg-slate-100/90 px-3.5 py-3 text-xs text-slate-700 leading-relaxed">
+                180天內有加值或消費記錄，等級維持日就會按當日延後180天。
+            </div>
+
+            <button type="button" onclick="closeKeepRuleModal()" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">知道了</button>
+        </div>
+    </div>
+
     <!-- 全等級 DIY 折扣一覽彈窗（不含一般會員 + 會員敘述） -->
     <div id="tier-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeTierModal()">
         <div class="bg-white text-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5" onclick="event.stopPropagation()">
@@ -230,7 +249,7 @@
 
             <div class="rounded-xl bg-slate-100/90 px-3 py-2.5 text-[11px] text-slate-600 space-y-1 leading-relaxed">
                 <p>⊹ 儲值餘額累計達對應門檻即自動升級，無需單筆一次儲值 $3,000</p>
-                <p>⊹ 連續 180 天無任何儲值或消費異動，將依目前儲值餘額對應門檻重新計算等級（有異動會重新計算）</p>
+                <p>⊹ 180天內有加值或消費記錄，等級維持日就會按當日延後180天</p>
             </div>
 
             <button type="button" onclick="closeTierModal()" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">知道了</button>
@@ -256,7 +275,7 @@
     <script>
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v17";
+        const CACHE_KEY = "thechuang_diy_member_cache_v19";
 
         const PAGE_THEMES = {
             "一般會員": {
@@ -362,6 +381,32 @@
         let usedCouponIds = {};
         let selectedCoupon = null;
         let lastAppliedBgImage = "";
+
+        function openKeepRuleModal() {
+            const titleEl = document.getElementById("keep-rule-title");
+            if (titleEl) {
+                titleEl.innerText = currentLevelValidUntil
+                    ? `等級維持至 ${currentLevelValidUntil}`
+                    : "會員等級維持日";
+            }
+            document.getElementById("keep-rule-modal").classList.remove("hidden");
+        }
+
+        function closeKeepRuleModal() {
+            document.getElementById("keep-rule-modal").classList.add("hidden");
+        }
+
+        function setBalanceDisplay(val, isSyncing) {
+            const el = document.getElementById("user-balance");
+            if (!el) return;
+            if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) {
+                el.innerText = "-- 元";
+                el.classList.add("opacity-60");
+            } else {
+                el.innerText = `${Number(val)} 元`;
+                el.classList.toggle("opacity-60", Boolean(isSyncing));
+            }
+        }
 
         function parseDateFlexible(rawVal) {
             if (!rawVal) return null;
@@ -695,7 +740,7 @@
             document.getElementById('card-sub').innerText = t.subTitle;
             document.getElementById('card-id-box').className = `hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
             document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap ${t.chipBox}`;
-            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap select-none ${t.chipBox}`;
+            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer active:scale-[0.98] transition ${t.chipBox}`;
 
             document.getElementById('tier-perk-box').className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
             document.getElementById('tier-perk-title').innerText = t.perkTitle;
@@ -811,8 +856,10 @@
                 }
                 if (cached.name) document.getElementById('user-name').innerText = cached.name;
                 if (cached.pictureUrl) setUserAvatar(cached.pictureUrl);
-                if (cached.balance !== undefined) {
-                    document.getElementById('user-balance').innerText = cached.balance + " 元";
+                if (cached.balance !== undefined && cached.balance !== null && cached.balance !== "") {
+                    setBalanceDisplay(cached.balance, true);
+                } else {
+                    setBalanceDisplay(null, true);
                 }
                 if (cached.couponCount !== undefined) {
                     currentCouponCount = cached.couponCount;
@@ -843,6 +890,7 @@
             applyPageTheme("一般會員");
             updateBirthdayAndCouponState("", null);
             updateLevelExpiryChip("");
+            setBalanceDisplay(null, true);
             const hasCache = loadCachedMember();
 
             if (hasCache && currentUserId) {
@@ -890,7 +938,7 @@
 
                         const parsedBal = parseBalance(data);
                         const finalBal = parsedBal !== null ? parsedBal : 0;
-                        document.getElementById('user-balance').innerText = finalBal + " 元";
+                        setBalanceDisplay(finalBal, false);
 
                         if (typeof data.couponCount === "number") {
                             currentCouponCount = data.couponCount;
