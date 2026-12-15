@@ -72,7 +72,7 @@
         </h1>
         <div class="flex items-center gap-2">
             <span id="sync-dot" class="hidden text-[10px] opacity-60">同步中</span>
-            <span id="member-level-badge" class="text-xs font-semibold px-3 py-1 rounded-full border tracking-wide">一般會員</span>
+            <button type="button" id="member-level-badge" onclick="openTierModal()" class="text-xs font-semibold px-3 py-1 rounded-full border tracking-wide cursor-pointer active:scale-[0.98] transition">一般會員</button>
         </div>
     </header>
 
@@ -95,11 +95,13 @@
                                 <span id="card-id-box" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
                                     ID: <span id="user-id-short">----</span>
                                 </span>
-                                <span id="birthday-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+                                <span id="birthday-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap">
                                     🎂 生日未設定
                                 </span>
-                                <span id="level-expiry-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
-                                    ⏳ 依餘額與180天規則計算
+                            </div>
+                            <div class="mt-1.5">
+                                <span id="level-expiry-chip" onclick="openTierModal()" role="button" tabindex="0" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer">
+                                    ⏳ 等級維持日：尚未設定
                                 </span>
                             </div>
                         </div>
@@ -254,7 +256,7 @@
     <script>
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v15";
+        const CACHE_KEY = "thechuang_diy_member_cache_v16";
 
         const PAGE_THEMES = {
             "一般會員": {
@@ -388,9 +390,9 @@
             if (!chip) return;
 
             if (formatted) {
-                chip.innerText = `⏳ 維持至 ${formatted}（無異動重算）`;
+                chip.innerText = `⏳ 等級維持至 ${formatted}（無異動重算）`;
             } else {
-                chip.innerText = "⏳ 依餘額與180天規則計算";
+                chip.innerText = "⏳ 等級維持日：尚未設定";
             }
         }
 
@@ -653,8 +655,8 @@
 
             document.getElementById('card-sub').innerText = t.subTitle;
             document.getElementById('card-id-box').className = `hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
-            document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.chipBox}`;
-            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.chipBox}`;
+            document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap ${t.chipBox}`;
+            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer ${t.chipBox}`;
 
             document.getElementById('tier-perk-box').className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
             document.getElementById('tier-perk-title').innerText = t.perkTitle;
@@ -669,7 +671,7 @@
 
             const badge = document.getElementById('member-level-badge');
             badge.innerText = normalized;
-            badge.className = `text-xs font-semibold px-3 py-1 rounded-full border tracking-wide ${t.badge}`;
+            badge.className = `text-xs font-semibold px-3 py-1 rounded-full border tracking-wide cursor-pointer active:scale-[0.98] transition ${t.badge}`;
 
             document.getElementById('tab-switcher').className = `flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm ${t.tabBar}`;
             document.getElementById('section-title-coupons').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
@@ -856,7 +858,12 @@
                         }
 
                         const finalLevel = data.level || "一般會員";
-                        const rawValidUntil = data.levelValidUntil || data.validUntil || data.expireDate || "";
+                        const rawValidUntil =
+                            data.levelValidUntil ||
+                            data.validUntil ||
+                            data.expireDate ||
+                            data.maintainUntil ||
+                            "";
 
                         applyPageTheme(finalLevel);
                         updateBirthdayAndCouponState(data.birthday || "", data.coupons || null);
