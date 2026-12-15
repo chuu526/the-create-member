@@ -435,16 +435,27 @@ function handleRedeemCoupon(uid, couponId, couponTitle, operatorUid) {
   };
 }
 
-// 後台／試算表專用：自動彙整「每日營運統計」與「優惠券兌換分析」到「營運統計分析」工作表
+function getWeekStartLabel(dateObj, tz) {
+  const copy = new Date(dateObj.getTime());
+  const day = copy.getDay(); // 0=日, 1=一...
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  copy.setDate(copy.getDate() + diffToMonday);
+  return Utilities.formatDate(copy, tz, "yyyy/MM/dd") + " 週";
+}
+
+// 後台／試算表專用：彙整「每日 / 每週 / 每月」營運統計、「優惠券兌換分析」並自動產生圖表
 function refreshStatsSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const tz = Session.getScriptTimeZone();
   const todayStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
 
-  const dailyMap = {}; // dateStr -> { topup, spent, coupons }
-  function ensureDay(dStr) {
-    if (!dailyMap[dStr]) dailyMap[dStr] = { topup: 0, spent: 0, coupons: 0 };
-    return dailyMap[dStr];
+  const dailyMap = {};   // yyyy-MM-dd -> { topup, spent, coupons }
+  const weeklyMap = {};  // yyyy/MM/dd 週 -> { topup, spent, coupons }
+  const monthlyMap = {}; // yyyy-MM -> { topup, spent, coupons }
+
+  function ensureBucket(map, key) {
+    if (!map[key]) map[key] = { topup: 0, spent: 0, coupons: 0 };
+    return map[key];
   }
 
   const txSheet = ss.getSheetByName("交易紀錄");
@@ -454,11 +465,16 @@ function refreshStatsSheet() {
       if (!txRows[i][0]) continue;
       const dt = new Date(txRows[i][0]);
       if (isNaN(dt)) continue;
-      const dStr = Utilities.formatDate(dt, tz, "yyyy-MM-dd");
+
+      const dKey = Utilities.formatDate(dt, tz, "yyyy-MM-dd");
+      const wKey = getWeekStartLabel(dt, tz);
+      const mKey = Utilities.formatDate(dt, tz, "yyyy-MM");
       const amt = parseNumberSafe(txRows[i][3], 0);
-      const bucket = ensureDay(dStr);
-      if (amt > 0) bucket.topup += amt;
-      if (amt < 0) bucket.spent += Math.abs(amt);
+
+      [ensureBucket(dailyMap, dKey), ensureBucket(weeklyMap, wKey), ensureBucket(monthlyMap, mKey)].forEach(function (b) {
+        if (amt > 0) b.topup += amt;
+        if (amt < 0) b.spent += Math.abs(amt);
+      });
     }
   }
 
@@ -470,20 +486,24 @@ function refreshStatsSheet() {
       if (!logRows[i][0]) continue;
       const dt = new Date(logRows[i][0]);
       if (isNaN(dt)) continue;
-      const dStr = Utilities.formatDate(dt, tz, "yyyy-MM-dd");
+
+      const dKey = Utilities.formatDate(dt, tz, "yyyy-MM-dd");
+      const wKey = getWeekStartLabel(dt, tz);
+      const mKey = Utilities.formatDate(dt, tz, "yyyy-MM");
       const cid = String(logRows[i][2] || "未填券號").trim();
       const ctitle = String(logRows[i][3] || cid).trim();
 
-      const bucket = ensureDay(dStr);
-      bucket.coupons += 1;
+      ensureBucket(dailyMap, dKey).coupons += 1;
+      ensureBucket(weeklyMap, wKey).coupons += 1;
+      ensureBucket(monthlyMap, mKey).coupons += 1;
 
-      const key = `${cid}__${ctitle}`;
-      if (!couponStatsMap[key]) {
-        couponStatsMap[key] = { id: cid, title: ctitle, total: 0, today: 0 };
+      const cKey = `${cid}__${ctitle}`;
+      if (!couponStatsMap[cKey]) {
+        couponStatsMap[cKey] = { id: cid, title: ctitle, total: 0, today: 0 };
       }
-      couponStatsMap[key].total += 1;
-      if (dStr === todayStr) {
-        couponStatsMap[key].today += 1;
+      couponStatsMap[cKey].total += 1;
+      if (dKey === todayStr) {
+        couponStatsMap[cKey].today += 1;
       }
     }
   }
@@ -493,36 +513,107 @@ function refreshStatsSheet() {
     statSheet = ss.insertSheet("營運統計分析");
   } else {
     statSheet.clear();
+    const existingCharts = statSheet.getCharts();
+    existingCharts.forEach(function (ch) {
+      statSheet.removeChart(ch);
+    });
   }
 
-  const dates = Object.keys(dailyMap).sort().reverse();
-  const dailyOutput = [["日期", "儲值金額", "消費扣款", "淨儲值異動", "兌換券張數"]];
-  dates.forEach(function (dStr) {
-    const b = dailyMap[dStr];
-    dailyOutput.push([dStr, b.topup, b.spent, b.topup - b.spent, b.coupons]);
+  let cursorRow = 1;
+
+  function writePeriodBlock(titleText, labelHeader, mapObj, sortDesc) {
+    const keys = Object.keys(mapObj).sort();
+    if (sortDesc) keys.reverse();
+
+    const tableRows = [[labelHeader, "儲值金額", "消費扣款", "淨儲值異動", "兌換券張數"]];
+    keys.forEach(function (k) {
+      const b = mapObj[k];
+      tableRows.push([k, b.topup, b.spent, b.topup - b.spent, b.coupons]);
+    });
+    if (tableRows.length === 1) {
+      tableRows.push([todayStr, 0, 0, 0, 0]);
+    }
+
+    statSheet.getRange(cursorRow, 1).setValue(titleText).setFontWeight("bold");
+    const headerRow = cursorRow + 1;
+    statSheet.getRange(headerRow, 1, tableRows.length, 5).setValues(tableRows);
+    statSheet.getRange(headerRow, 1, 1, 5).setFontWeight("bold");
+
+    const rangeInfo = {
+      startRow: headerRow,
+      endRow: headerRow + tableRows.length - 1
+    };
+    cursorRow += tableRows.length + 3;
+    return rangeInfo;
+  }
+
+  // 1. 每月統計（正序方便畫月度趨勢圖，最新月份在最下或最前皆可；這裡依月份由舊到新方便看趨勢）
+  const monthKeysAsc = Object.keys(monthlyMap).sort();
+  const monthTable = [["月份", "儲值金額", "消費扣款", "淨儲值異動", "兌換券張數"]];
+  monthKeysAsc.forEach(function (mKey) {
+    const b = monthlyMap[mKey];
+    monthTable.push([mKey, b.topup, b.spent, b.topup - b.spent, b.coupons]);
   });
-  if (dailyOutput.length === 1) {
-    dailyOutput.push([todayStr, 0, 0, 0, 0]);
+  if (monthTable.length === 1) {
+    monthTable.push([todayStr.slice(0, 7), 0, 0, 0, 0]);
   }
+  statSheet.getRange(cursorRow, 1).setValue("🗓️ 每月營運統計").setFontWeight("bold");
+  const monthHeaderRow = cursorRow + 1;
+  statSheet.getRange(monthHeaderRow, 1, monthTable.length, 5).setValues(monthTable);
+  statSheet.getRange(monthHeaderRow, 1, 1, 5).setFontWeight("bold");
+  const monthRange = statSheet.getRange(monthHeaderRow, 1, monthTable.length, 3); // 月份、儲值金額、消費扣款
+  cursorRow += monthTable.length + 3;
 
-  statSheet.getRange(1, 1, 1, 1).setValue("📊 每日營運統計").setFontWeight("bold");
-  statSheet.getRange(2, 1, dailyOutput.length, 5).setValues(dailyOutput);
-  statSheet.getRange(2, 1, 1, 5).setFontWeight("bold");
+  // 2. 每週統計
+  writePeriodBlock("📅 每週營運統計", "週別（週一起算）", weeklyMap, true);
 
-  const couponStartRow = dailyOutput.length + 4;
-  const couponOutput = [["券號", "券名", "累計兌換張數", "今日兌換張數"]];
+  // 3. 每日統計
+  writePeriodBlock("📆 每日營運統計", "日期", dailyMap, true);
+
+  // 4. 優惠券兌換分析
+  const couponRows = [["券號", "券名", "累計兌換張數", "今日兌換張數"]];
   Object.keys(couponStatsMap).forEach(function (k) {
     const item = couponStatsMap[k];
-    couponOutput.push([item.id, item.title, item.total, item.today]);
+    couponRows.push([item.id, item.title, item.total, item.today]);
   });
-  if (couponOutput.length === 1) {
-    couponOutput.push(["-", "尚無核銷紀錄", 0, 0]);
+  if (couponRows.length === 1) {
+    couponRows.push(["-", "尚無核銷紀錄", 0, 0]);
   }
+  statSheet.getRange(cursorRow, 1).setValue("🎟️ 優惠券兌換分析").setFontWeight("bold");
+  const couponHeaderRow = cursorRow + 1;
+  statSheet.getRange(couponHeaderRow, 1, couponRows.length, 4).setValues(couponRows);
+  statSheet.getRange(couponHeaderRow, 1, 1, 4).setFontWeight("bold");
 
-  statSheet.getRange(couponStartRow - 1, 1).setValue("🎟️ 優惠券兌換分析").setFontWeight("bold");
-  statSheet.getRange(couponStartRow, 1, couponOutput.length, 4).setValues(couponOutput);
-  statSheet.getRange(couponStartRow, 1, 1, 4).setFontWeight("bold");
+  // 券名 + 累計兌換張數（B欄與C欄）
+  const couponTitleCol = statSheet.getRange(couponHeaderRow, 2, couponRows.length, 1);
+  const couponTotalCol = statSheet.getRange(couponHeaderRow, 3, couponRows.length, 1);
+
   statSheet.autoResizeColumns(1, 5);
+
+  // 圖表 1：每月儲值與消費扣款長條圖（放在 G2）
+  const monthlyChart = statSheet.newChart()
+    .setChartType(Charts.ChartType.COLUMN)
+    .addRange(monthRange)
+    .setPosition(2, 7, 0, 0)
+    .setOption("title", "每月儲值 vs 消費扣款")
+    .setOption("legend", { position: "top" })
+    .setOption("width", 520)
+    .setOption("height", 300)
+    .build();
+  statSheet.insertChart(monthlyChart);
+
+  // 圖表 2：各優惠券累計兌換張數長條圖（放在 G19）
+  const couponChart = statSheet.newChart()
+    .setChartType(Charts.ChartType.BAR)
+    .addRange(couponTitleCol)
+    .addRange(couponTotalCol)
+    .setPosition(19, 7, 0, 0)
+    .setOption("title", "各優惠券累計兌換張數")
+    .setOption("legend", { position: "none" })
+    .setOption("width", 520)
+    .setOption("height", 280)
+    .build();
+  statSheet.insertChart(couponChart);
 }
 
 function getMemberHistory(ss, uid) {
