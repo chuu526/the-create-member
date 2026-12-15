@@ -100,8 +100,8 @@
                                 </span>
                             </div>
                             <div class="mt-1.5">
-                                <span id="level-expiry-chip" onclick="openTierModal()" role="button" tabindex="0" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer">
-                                    ⏳ 等級維持日：尚未設定
+                                <span id="level-expiry-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap select-none">
+                                    ⏳ 尚無異動紀錄
                                 </span>
                             </div>
                         </div>
@@ -256,7 +256,7 @@
     <script>
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v16";
+        const CACHE_KEY = "thechuang_diy_member_cache_v17";
 
         const PAGE_THEMES = {
             "一般會員": {
@@ -363,36 +363,75 @@
         let selectedCoupon = null;
         let lastAppliedBgImage = "";
 
-        function formatDisplayDate(rawVal) {
-            if (!rawVal) return "";
+        function parseDateFlexible(rawVal) {
+            if (!rawVal) return null;
+            if (rawVal instanceof Date && !Number.isNaN(rawVal.getTime())) {
+                return new Date(rawVal.getFullYear(), rawVal.getMonth(), rawVal.getDate());
+            }
             const str = String(rawVal).trim();
+            if (!str) return null;
+
             const match = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
             if (match) {
-                const y = match[1];
-                const m = String(match[2]).padStart(2, "0");
-                const d = String(match[3]).padStart(2, "0");
-                return `${y}/${m}/${d}`;
+                const y = Number(match[1]);
+                const m = Number(match[2]) - 1;
+                const d = Number(match[3]);
+                const dt = new Date(y, m, d);
+                if (!Number.isNaN(dt.getTime())) return dt;
             }
+
             const parsed = new Date(str);
             if (!Number.isNaN(parsed.getTime())) {
-                const y = parsed.getFullYear();
-                const m = String(parsed.getMonth() + 1).padStart(2, "0");
-                const d = String(parsed.getDate()).padStart(2, "0");
-                return `${y}/${m}/${d}`;
+                return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
             }
-            return str;
+            return null;
         }
 
-        function updateLevelExpiryChip(validUntilRaw) {
-            const formatted = formatDisplayDate(validUntilRaw);
+        function formatYMD(dateObj) {
+            if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return "";
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const d = String(dateObj.getDate()).padStart(2, "0");
+            return `${y}/${m}/${d}`;
+        }
+
+        function computeLevelValidUntil(rawValidUntil, historyList) {
+            const directDate = parseDateFlexible(rawValidUntil);
+            if (directDate) {
+                return formatYMD(directDate);
+            }
+
+            if (Array.isArray(historyList) && historyList.length > 0) {
+                let latestTimeMs = null;
+                historyList.forEach(item => {
+                    const dt = parseDateFlexible(item?.time);
+                    if (dt) {
+                        const ms = dt.getTime();
+                        if (latestTimeMs === null || ms > latestTimeMs) {
+                            latestTimeMs = ms;
+                        }
+                    }
+                });
+
+                if (latestTimeMs !== null) {
+                    const plus180 = new Date(latestTimeMs + 180 * 24 * 60 * 60 * 1000);
+                    return formatYMD(plus180);
+                }
+            }
+
+            return "";
+        }
+
+        function updateLevelExpiryChip(validUntilFormatted) {
+            const formatted = String(validUntilFormatted || "").trim();
             currentLevelValidUntil = formatted;
             const chip = document.getElementById("level-expiry-chip");
             if (!chip) return;
 
             if (formatted) {
-                chip.innerText = `⏳ 等級維持至 ${formatted}（無異動重算）`;
+                chip.innerText = `⏳ 等級維持至 ${formatted}`;
             } else {
-                chip.innerText = "⏳ 等級維持日：尚未設定";
+                chip.innerText = "⏳ 尚無異動紀錄";
             }
         }
 
@@ -656,7 +695,7 @@
             document.getElementById('card-sub').innerText = t.subTitle;
             document.getElementById('card-id-box').className = `hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
             document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap ${t.chipBox}`;
-            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer ${t.chipBox}`;
+            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap select-none ${t.chipBox}`;
 
             document.getElementById('tier-perk-box').className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
             document.getElementById('tier-perk-title').innerText = t.perkTitle;
@@ -784,7 +823,8 @@
                 }
                 if (cached.level) applyPageTheme(cached.level);
                 updateBirthdayAndCouponState(cached.birthday || "", null);
-                updateLevelExpiryChip(cached.levelValidUntil || "");
+                const cachedValid = computeLevelValidUntil(cached.levelValidUntil || "", cached.history || []);
+                updateLevelExpiryChip(cachedValid);
                 if (cached.history) renderHistoryList(cached.history);
                 return Boolean(cached.userId);
             } catch (e) {
@@ -864,11 +904,13 @@
                             data.expireDate ||
                             data.maintainUntil ||
                             "";
+                        const historyArr = data.history || [];
+                        const computedValidUntil = computeLevelValidUntil(rawValidUntil, historyArr);
 
                         applyPageTheme(finalLevel);
                         updateBirthdayAndCouponState(data.birthday || "", data.coupons || null);
-                        updateLevelExpiryChip(rawValidUntil);
-                        renderHistoryList(data.history || []);
+                        updateLevelExpiryChip(computedValidUntil);
+                        renderHistoryList(historyArr);
 
                         saveCachedMember({
                             userId: userId,
@@ -880,7 +922,7 @@
                             levelValidUntil: currentLevelValidUntil,
                             birthday: data.birthday || "",
                             usedCouponIds: usedCouponIds,
-                            history: data.history || []
+                            history: historyArr
                         });
                     }
                 })
