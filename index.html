@@ -3,574 +3,318 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="no-referrer">
-    <title>The創 DIY會員中心</title>
+    <title>The創 會員中心</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            margin: 0;
-            position: relative;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-        #bg-layer {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            z-index: -2;
-            transition: background-image 0.45s ease, background-color 0.45s ease;
-        }
-        #bg-soft-blend {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: -1;
-            pointer-events: none;
-            transition: background 0.45s ease;
-        }
-        .luxury-card {
-            box-shadow:
-                0 18px 40px -15px rgba(15, 23, 42, 0.18),
-                0 4px 12px -4px rgba(15, 23, 42, 0.08),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
-        }
-    </style>
 </head>
-<body class="pb-12">
+<body class="bg-slate-100 text-slate-900 min-h-screen p-3 sm:p-5 pb-20">
+    <div class="max-w-xl mx-auto space-y-4">
 
-    <div id="bg-layer"></div>
-    <div id="bg-soft-blend"></div>
-
-    <!-- 頂部標題列 -->
-    <header id="top-header" class="backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors">
-        <h1 class="text-base font-bold tracking-tight flex items-center gap-1.5">
-            <span>✨</span>
-            <span>The創 DIY會員中心</span>
-        </h1>
-        <div class="flex items-center gap-2">
-            <span id="sync-dot" class="hidden text-[10px] opacity-60">同步中</span>
-            <span id="member-level-badge" class="text-xs font-semibold px-3 py-1 rounded-full border tracking-wide">一般會員</span>
-        </div>
-    </header>
-
-    <!-- 主要內容區 -->
-    <main class="p-4 max-w-md mx-auto space-y-4">
-
-        <!-- 會員摘要卡 + 右側 QR Code -->
-        <section id="member-summary" class="luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all">
-            <div class="flex justify-between items-start gap-3 mb-4">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img id="user-avatar" src="" alt="LINE 頭像" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border-2 border-white/90 shadow-md shrink-0 hidden">
-                    <div class="min-w-0">
-                        <p id="card-sub" class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">MEMBER TIER</p>
-                        <h2 id="user-name" class="text-xl font-extrabold tracking-tight mt-0.5 truncate">The創會員</h2>
-                        <span id="card-id-box" class="inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
-                            ID: <span id="user-id-short">----</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- 會員專屬 QR Code（內容為完整 LINE UID） -->
-                <div class="bg-white/95 p-2 rounded-2xl shadow-md shrink-0 flex flex-col items-center border border-white">
-                    <div id="member-qrcode"></div>
-                    <span class="text-[10px] text-slate-600 mt-1 font-semibold tracking-tight">出示儲值/扣點</span>
-                </div>
-            </div>
-
-            <!-- DIY區專屬等級折扣優惠橫幅 -->
-            <div id="tier-perk-box" class="mb-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-base shrink-0">🎨</span>
-                    <div class="min-w-0">
-                        <p id="tier-perk-title" class="text-xs font-extrabold tracking-tight truncate">儲值餘額達 $1,000 升鑽石享 DIY區 95 折</p>
-                        <p id="tier-perk-desc" class="text-[11px] opacity-75 truncate">DIY區：鑽石95折 · 黃金88折 · 皇家75折</p>
-                    </div>
-                </div>
-                <span id="tier-discount-tag" class="text-xs font-black px-2.5 py-1 rounded-xl shrink-0">DIY無折扣</span>
-            </div>
-
-            <div id="card-divider" class="grid grid-cols-2 gap-4 pt-3.5 border-t">
+        <!-- 會員基本資料與儲值金卡片 -->
+        <header class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-start justify-between gap-2">
                 <div>
-                    <p class="text-[11px] font-medium opacity-70">儲值金</p>
-                    <p id="user-balance" class="text-xl font-black tracking-tight mt-0.5">0 元</p>
+                    <p class="text-xs text-slate-400">The創 會員中心</p>
+                    <h1 id="m-name" class="text-xl font-bold text-slate-900 mt-0.5">載入中...</h1>
                 </div>
-                <div>
-                    <p class="text-[11px] font-medium opacity-70">有效優惠券</p>
-                    <p id="coupon-count" class="text-xl font-black tracking-tight mt-0.5">2 張</p>
+                <span id="m-level" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-800 shrink-0">一般會員</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                    <p class="text-xs text-emerald-700">目前 DIY 儲值金</p>
+                    <p class="text-lg font-extrabold text-emerald-900 mt-0.5"><span id="m-balance">0</span> 元</p>
                 </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <p class="text-xs text-slate-500">專屬折扣</p>
+                    <p id="m-discount" class="text-sm font-bold text-slate-800 mt-1">DIY無折扣</p>
+                </div>
+            </div>
+
+            <!-- 尚未帶入 uid 時的手動輸入備援 -->
+            <div id="uid-fallback-box" class="hidden pt-2 border-t border-slate-100">
+                <label class="text-xs font-semibold text-slate-600">會員 UID</label>
+                <div class="flex gap-2 mt-1">
+                    <input id="manual-uid-input" type="text" placeholder="輸入會員 LINE UID" class="flex-1 text-sm border border-slate-300 rounded-xl px-3 py-2">
+                    <button type="button" onclick="loadMemberCenter(document.getElementById('manual-uid-input').value.trim())" class="text-sm bg-slate-900 text-white px-3.5 py-2 rounded-xl font-bold shrink-0">查詢</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 會員生日區塊 -->
+        <section id="birthday-card" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-900">會員生日</h2>
+                <span id="bday-month-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">生日月份：未設定</span>
+            </div>
+
+            <p id="bday-display" class="text-sm text-slate-600">尚未設定生日（設定後可查看當月生日優惠券）</p>
+
+            <div id="bday-form" class="flex gap-2 pt-1">
+                <input id="bday-input" type="date" class="flex-1 text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-slate-900">
+                <button type="button" onclick="saveMemberBirthday()" class="text-sm bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl font-bold shrink-0">
+                    儲存生日
+                </button>
             </div>
         </section>
 
-        <!-- 分頁切換列 -->
-        <div id="tab-switcher" class="flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm">
-            <button type="button" onclick="switchTab('coupons')" id="btn-coupons" class="flex-1 py-2.5 rounded-xl transition">優惠券夾</button>
-            <button type="button" onclick="switchTab('history')" id="btn-history" class="flex-1 py-2.5 rounded-xl transition">消費紀錄</button>
-        </div>
-
-        <!-- 分頁 1：優惠券夾 -->
-        <section id="tab-coupons" class="space-y-3">
-            <h3 id="section-title-coupons" class="text-xs font-semibold tracking-wider px-1">我的可用票券</h3>
-
-            <div id="coupon-card-CP01" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-amber-500 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
-                <div class="pr-2">
-                    <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
-                    <h4 class="font-bold text-sm mt-1.5 tracking-tight">壽星獨享 85 折優惠券</h4>
-                    <p class="text-xs opacity-75 mt-0.5">有效期限：2026-12-31</p>
-                </div>
-                <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', '壽星獨享 85 折優惠券')" class="bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
+        <!-- 優惠券區塊 -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-slate-900">我的優惠券</h2>
+                <span id="coupon-count-badge" class="text-xs font-semibold text-slate-500">可用 0 張</span>
             </div>
-
-            <div id="coupon-card-CP02" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-purple-600 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
-                <div class="pr-2">
-                    <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold tracking-wide">滿額折價</span>
-                    <h4 class="font-bold text-sm mt-1.5 tracking-tight">滿 $1000 折 $100</h4>
-                    <p class="text-xs opacity-75 mt-0.5">有效期限：本月底</p>
-                </div>
-                <button type="button" id="coupon-btn-CP02" onclick="openRedeemModal('CP02', '滿 $1000 折 $100')" class="bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
+            <div id="coupon-list" class="space-y-2.5">
+                <p class="text-sm text-slate-400">載入優惠券中...</p>
             </div>
         </section>
 
-        <!-- 分頁 2：消費紀錄 -->
-        <section id="tab-history" class="space-y-3 hidden">
-            <h3 id="section-title-history" class="text-xs font-semibold tracking-wider px-1">近期消費與儲值異動</h3>
-            <div id="history-list" class="rounded-2xl shadow-sm divide-y p-2 backdrop-blur-xl border">
-                <div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>
+        <!-- 交易紀錄區塊 -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <h2 class="text-base font-bold text-slate-900">近期交易紀錄</h2>
+            <div id="history-list" class="divide-y divide-slate-100 text-sm">
+                <p class="text-slate-400 py-2">尚無交易紀錄</p>
             </div>
         </section>
 
-    </main>
+    </div>
 
-    <!-- 店員核銷確認彈窗 -->
-    <div id="redeem-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white text-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
-            <div class="text-center">
-                <span class="inline-block text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">門市核銷確認</span>
-                <h3 id="modal-coupon-title" class="text-lg font-bold mt-2">優惠券名稱</h3>
-                <p class="text-xs text-slate-500 mt-1">請將手機出示給店員輸入核銷密碼，確認後即無法復原。</p>
-            </div>
-
-            <div>
-                <input type="password" inputmode="numeric" maxlength="6" id="staff-pin-input" placeholder="請店員輸入核銷密碼" class="w-full text-center tracking-widest text-lg font-bold border border-slate-300 rounded-xl py-2.5 px-3 focus:outline-none focus:border-amber-500">
-                <p id="redeem-error" class="text-xs text-red-500 text-center mt-1.5 hidden">密碼錯誤，請重新輸入</p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="closeRedeemModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">取消</button>
-                <button type="button" onclick="confirmRedeem()" class="py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold">確認核銷</button>
+    <!-- 優惠券雙重確認彈窗（免密碼） -->
+    <div id="coupon-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-5 space-y-4 shadow-xl border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900">請再次確認使用優惠券</h3>
+            <p id="coupon-confirm-text" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeCouponConfirm()" class="py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold">
+                    先不要
+                </button>
+                <button id="coupon-confirm-ok-btn" type="button" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                    確定使用
+                </button>
             </div>
         </div>
     </div>
 
     <script>
-        const STAFF_PIN = "8888";
-        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
-        const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v6";
+        const MEMBER_GAS_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
 
-        const PAGE_THEMES = {
-            "一般會員": {
-                bgImage: "url('card-white.jpg')",
-                bgFallbackColor: "#e2e8f0",
-                subTitle: "MEMBER TIER",
-                perkTitle: "儲值餘額達 $1,000 升鑽石享 DIY區 95 折",
-                perkDesc: "DIY區：鑽石95折 · 黃金88折 · 皇家75折",
-                discountTag: "DIY無折扣",
-                perkBox: "bg-slate-900/5 border-slate-900/10 text-slate-800",
-                discountBadge: "bg-slate-200/80 text-slate-700",
-                header: "bg-white/85 text-slate-900 border-white/75",
-                summary: "bg-white/90 text-slate-900 border-white/85",
-                idBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
-                divider: "border-slate-900/10",
-                valueText: "text-slate-900",
-                badge: "bg-white/90 text-slate-800 border-white",
-                tabBar: "bg-white/85 border-white/80 text-slate-700",
-                tabActive: "bg-slate-900 text-white shadow-sm",
-                tabInactive: "text-slate-700",
-                sectionTitle: "text-slate-800",
-                cardItem: "bg-white/95 text-slate-900 border-white"
-            },
-            "鑽石會員": {
-                bgImage: "url('card-white.jpg')",
-                bgFallbackColor: "#dbeafe",
-                subTitle: "DIAMOND TIER",
-                perkTitle: "鑽石會員專屬 · DIY區消費享 95 折",
-                perkDesc: "儲值餘額達 $2,000 升黃金享 DIY區 88 折",
-                discountTag: "DIY 95折",
-                perkBox: "bg-sky-500/10 border-sky-400/30 text-slate-900",
-                discountBadge: "bg-slate-900 text-white",
-                header: "bg-white/85 text-slate-900 border-white/75",
-                summary: "bg-white/90 text-slate-900 border-white/85",
-                idBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
-                divider: "border-slate-900/10",
-                valueText: "text-slate-900",
-                badge: "bg-sky-50 text-sky-900 border-sky-200",
-                tabBar: "bg-white/85 border-white/80 text-slate-700",
-                tabActive: "bg-slate-900 text-white shadow-sm",
-                tabInactive: "text-slate-700",
-                sectionTitle: "text-slate-800",
-                cardItem: "bg-white/95 text-slate-900 border-white"
-            },
-            "黃金會員": {
-                bgImage: "url('card-gold.jpg')",
-                bgFallbackColor: "#f59e0b",
-                subTitle: "GOLD TIER",
-                perkTitle: "黃金會員專屬 · DIY區消費享 88 折",
-                perkDesc: "儲值餘額達 $3,000 升皇家享 DIY區 75 折",
-                discountTag: "DIY 88折",
-                perkBox: "bg-amber-500/15 border-amber-400/40 text-amber-950",
-                discountBadge: "bg-amber-900 text-amber-50",
-                header: "bg-[#fffaf0]/88 text-amber-950 border-amber-200/80",
-                summary: "bg-[#fffdf8]/92 text-amber-950 border-amber-200/90",
-                idBox: "bg-amber-900/10 text-amber-950 border border-amber-900/15",
-                divider: "border-amber-950/15",
-                valueText: "text-amber-950",
-                badge: "bg-amber-100/95 text-amber-900 border-amber-300",
-                tabBar: "bg-[#fffaf0]/88 border-amber-200/80 text-amber-950",
-                tabActive: "bg-amber-900 text-amber-50 shadow-sm",
-                tabInactive: "text-amber-900/80",
-                sectionTitle: "text-amber-950",
-                cardItem: "bg-[#fffdf8]/95 text-amber-950 border-amber-200"
-            },
-            "皇家會員": {
-                bgImage: "url('card-black.jpg')",
-                bgFallbackColor: "#09090b",
-                subTitle: "ROYAL VIP TIER",
-                perkTitle: "皇家會員最高禮遇 · DIY區消費享 75 折",
-                perkDesc: "已解鎖 The創 DIY區 最高等級專屬折扣",
-                discountTag: "DIY 75折",
-                perkBox: "bg-amber-400/15 border-amber-400/35 text-amber-100",
-                discountBadge: "bg-amber-400 text-zinc-950",
-                header: "bg-black/75 text-white border-amber-400/25",
-                summary: "bg-zinc-950/84 text-white border-amber-400/35",
-                idBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
-                divider: "border-white/15",
-                valueText: "text-amber-300",
-                badge: "bg-zinc-900/90 text-amber-300 border-amber-400/50",
-                tabBar: "bg-zinc-950/80 border-white/15 text-gray-200",
-                tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
-                tabInactive: "text-gray-300",
-                sectionTitle: "text-amber-200",
-                cardItem: "bg-zinc-900/92 text-white border-white/15"
-            }
-        };
+        let activeUid = "";
+        let pendingCoupon = null;
 
-        let currentLevel = "一般會員";
-        let currentTab = "coupons";
-        let currentUserId = "";
-        let currentCouponCount = 2;
-        let selectedCoupon = null;
-        let lastAppliedBgImage = "";
+        function resolveInitialUid() {
+            const params = new URLSearchParams(window.location.search);
+            return (params.get("uid") || params.get("userId") || window.MEMBER_UID || "").trim();
+        }
 
-        function setUserAvatar(pictureUrl) {
-            const img = document.getElementById("user-avatar");
-            const cleanUrl = String(pictureUrl || "").trim();
-            if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
-                img.src = cleanUrl;
-                img.classList.remove("hidden");
-                img.onerror = () => img.classList.add("hidden");
+        function renderProfile(data) {
+            document.getElementById("m-name").textContent = data.name || "會員";
+            document.getElementById("m-level").textContent = data.level || "一般會員";
+            document.getElementById("m-balance").textContent = Number(data.balance ?? data.diyBalance ?? 0);
+            document.getElementById("m-discount").textContent = data.discount || "DIY無折扣";
+        }
+
+        function renderBirthdayUI(birthday, birthMonth) {
+            const badge = document.getElementById("bday-month-badge");
+            const display = document.getElementById("bday-display");
+            const form = document.getElementById("bday-form");
+
+            if (birthday && /^\d{4}-\d{2}-\d{2}$/.test(birthday)) {
+                const m = birthMonth || Number(birthday.slice(5, 7));
+                badge.textContent = `生日月份：${m} 月`;
+                display.textContent = `已設定生日：${birthday}（${m} 月）`;
+                form.classList.add("hidden");
             } else {
-                img.classList.add("hidden");
+                badge.textContent = "生日月份：未設定";
+                display.textContent = "尚未設定生日（設定後可查看當月生日優惠券）";
+                form.classList.remove("hidden");
             }
         }
 
-        function renderMemberQRCode(fullUid) {
-            const box = document.getElementById("member-qrcode");
-            box.innerHTML = "";
-            new QRCode(box, {
-                text: String(fullUid || ""),
-                width: 72,
-                height: 72,
-                colorDark: "#0f172a",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.M
-            });
+        function escapeAttrJson(val) {
+            return JSON.stringify(String(val || "")).replace(/'/g, "&#39;");
         }
 
-        function openRedeemModal(couponId, couponTitle) {
-            selectedCoupon = { id: couponId, title: couponTitle };
-            document.getElementById("modal-coupon-title").innerText = couponTitle;
-            document.getElementById("staff-pin-input").value = "";
-            document.getElementById("redeem-error").classList.add("hidden");
-            document.getElementById("redeem-modal").classList.remove("hidden");
-        }
+        function renderCouponsUI(coupons) {
+            const wrap = document.getElementById("coupon-list");
+            const badge = document.getElementById("coupon-count-badge");
+            const list = Array.isArray(coupons) ? coupons : [];
 
-        function closeRedeemModal() {
-            document.getElementById("redeem-modal").classList.add("hidden");
-            selectedCoupon = null;
-        }
+            const usableCount = list.filter(function (item) {
+                return !item.used && item.usable;
+            }).length;
+            if (badge) badge.textContent = `可用 ${usableCount} 張`;
 
-        function confirmRedeem() {
-            if (!selectedCoupon) return;
-            const pin = document.getElementById("staff-pin-input").value.trim();
-            if (pin !== STAFF_PIN) {
-                document.getElementById("redeem-error").classList.remove("hidden");
+            if (!list.length) {
+                wrap.innerHTML = `<p class="text-sm text-slate-400">目前沒有優惠券</p>`;
                 return;
             }
 
-            const { id, title } = selectedCoupon;
-            const cardEl = document.getElementById(`coupon-card-${id}`);
-            const btnEl = document.getElementById(`coupon-btn-${id}`);
+            wrap.innerHTML = list.map(function (c) {
+                const monthTag = c.isBirthday
+                    ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${c.birthMonth ? `限 ${c.birthMonth} 月使用` : "限生日當月使用"}</span>`
+                    : `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">一般優惠</span>`;
 
-            if (cardEl) cardEl.classList.add("opacity-50");
-            if (btnEl) {
-                btnEl.innerText = "已核銷";
-                btnEl.disabled = true;
-                btnEl.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
-            }
-
-            if (currentCouponCount > 0) {
-                currentCouponCount -= 1;
-                document.getElementById("coupon-count").innerText = currentCouponCount + " 張";
-            }
-
-            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&adminUid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(id)}&couponTitle=${encodeURIComponent(title)}`)
-                .catch(() => {});
-
-            closeRedeemModal();
-            alert(`✅ 已完成核銷：${title}`);
-        }
-
-        function normalizeLevel(levelName) {
-            const lv = String(levelName || "").trim();
-            if (lv.includes("皇家") || lv.includes("黑曜") || lv.includes("尊榮") || lv.includes("VIP")) return "皇家會員";
-            if (lv.includes("黃金") || lv.includes("金") || lv.includes("熟客")) return "黃金會員";
-            if (lv.includes("鑽石") || lv.includes("尋樂")) return "鑽石會員";
-            return "一般會員";
-        }
-
-        function applyPageTheme(levelName) {
-            const normalized = normalizeLevel(levelName);
-            currentLevel = normalized;
-            const t = PAGE_THEMES[normalized];
-
-            const bgLayer = document.getElementById("bg-layer");
-            if (lastAppliedBgImage !== t.bgImage) {
-                bgLayer.style.backgroundColor = t.bgFallbackColor;
-                bgLayer.style.backgroundImage = t.bgImage;
-                bgLayer.style.backgroundSize = "cover";
-                bgLayer.style.backgroundPosition = "center center";
-                bgLayer.style.backgroundRepeat = "no-repeat";
-                lastAppliedBgImage = t.bgImage;
-            }
-
-            document.getElementById("bg-soft-blend").style.background =
-                "radial-gradient(circle at 50% 25%, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.10) 100%)";
-
-            document.getElementById('top-header').className = `backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
-            document.getElementById('member-summary').className = `luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all ${t.summary}`;
-            document.getElementById('card-sub').innerText = t.subTitle;
-            document.getElementById('card-id-box').className = `inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
-
-            document.getElementById('tier-perk-box').className = `mb-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 ${t.perkBox}`;
-            document.getElementById('tier-perk-title').innerText = t.perkTitle;
-            document.getElementById('tier-perk-desc').innerText = t.perkDesc;
-            const discountTag = document.getElementById('tier-discount-tag');
-            discountTag.innerText = t.discountTag;
-            discountTag.className = `text-xs font-black px-2.5 py-1 rounded-xl shrink-0 ${t.discountBadge}`;
-
-            document.getElementById('card-divider').className = `grid grid-cols-2 gap-4 pt-3.5 border-t ${t.divider}`;
-            document.getElementById('user-balance').className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
-            document.getElementById('coupon-count').className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
-
-            const badge = document.getElementById('member-level-badge');
-            badge.innerText = normalized;
-            badge.className = `text-xs font-semibold px-3 py-1 rounded-full border tracking-wide ${t.badge}`;
-
-            document.getElementById('tab-switcher').className = `flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm ${t.tabBar}`;
-            document.getElementById('section-title-coupons').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
-            document.getElementById('section-title-history').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
-
-            document.querySelectorAll('.coupon-item').forEach(el => {
-                const isUsed = el.classList.contains('opacity-50');
-                const borderAccent = el.className.includes('border-l-amber-500') ? 'border-l-amber-500' : 'border-l-purple-600';
-                el.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${borderAccent} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${isUsed ? 'opacity-50' : ''} ${t.cardItem}`;
-            });
-
-            const historyBox = document.getElementById('history-list');
-            historyBox.className = `rounded-2xl shadow-sm divide-y ${normalized === '皇家會員' ? 'divide-white/10' : 'divide-slate-900/10'} p-2 backdrop-blur-xl border ${t.cardItem}`;
-
-            switchTab(currentTab);
-        }
-
-        function switchTab(tab) {
-            currentTab = tab;
-            const t = PAGE_THEMES[currentLevel];
-            const btnCoupons = document.getElementById('btn-coupons');
-            const btnHistory = document.getElementById('btn-history');
-            const tabCoupons = document.getElementById('tab-coupons');
-            const tabHistory = document.getElementById('tab-history');
-
-            if (tab === 'coupons') {
-                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
-                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
-                tabCoupons.classList.remove('hidden');
-                tabHistory.classList.add('hidden');
-            } else {
-                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
-                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
-                tabHistory.classList.remove('hidden');
-                tabCoupons.classList.add('hidden');
-            }
-        }
-
-        function parseBalance(data) {
-            const candidates = [data.diyBalance, data.balance, data.points];
-            for (const val of candidates) {
-                if (val !== undefined && val !== null && val !== "") {
-                    const num = Number(String(val).replace(/[^\d.-]/g, ""));
-                    if (!Number.isNaN(num)) return num;
+                let rightAction = "";
+                if (c.used) {
+                    rightAction = `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400">已使用</span>`;
+                } else if (c.usable) {
+                    rightAction = `<button type="button" onclick='askConfirmCoupon(${escapeAttrJson(c.id)}, ${escapeAttrJson(c.title)})' class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white">使用優惠券</button>`;
+                } else {
+                    rightAction = `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">${c.reason || "非使用期間"}</span>`;
                 }
-            }
-            return null;
-        }
 
-        function renderHistoryList(history) {
-            const historyBox = document.getElementById('history-list');
-            if (Array.isArray(history) && history.length > 0) {
-                historyBox.innerHTML = history.map(item => {
-                    const amt = item.amount > 0 ? `+${item.amount}` : item.amount;
-                    return `
-                        <div class="py-3 px-2 flex justify-between items-center">
-                            <div>
-                                <p class="text-sm font-medium">${item.remark}</p>
-                                <p class="text-xs opacity-70">${item.time} | 結餘: ${item.balance}元</p>
+                return `
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 flex items-center justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <strong class="text-sm text-slate-900">${c.title}</strong>
+                                ${monthTag}
                             </div>
-                            <span class="text-sm font-bold text-emerald-600">${amt}</span>
+                            <p class="text-xs text-slate-500">${c.desc || ""}</p>
                         </div>
-                    `;
-                }).join("");
-            } else {
-                historyBox.innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>`;
-            }
+                        <div class="shrink-0">${rightAction}</div>
+                    </div>
+                `;
+            }).join("");
         }
 
-        function loadCachedMember() {
-            try {
-                const raw = localStorage.getItem(CACHE_KEY);
-                if (!raw) return false;
-                const cached = JSON.parse(raw);
-                if (cached.userId) {
-                    currentUserId = cached.userId;
-                    document.getElementById('user-id-short').innerText = cached.userId.slice(-4);
-                    renderMemberQRCode(cached.userId);
-                }
-                if (cached.name) document.getElementById('user-name').innerText = cached.name;
-                if (cached.pictureUrl) setUserAvatar(cached.pictureUrl);
-                if (cached.balance !== undefined) {
-                    document.getElementById('user-balance').innerText = cached.balance + " 元";
-                }
-                if (cached.couponCount !== undefined) {
-                    currentCouponCount = cached.couponCount;
-                    document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
-                }
-                if (cached.level) applyPageTheme(cached.level);
-                if (cached.history) renderHistoryList(cached.history);
-                return Boolean(cached.userId);
-            } catch (e) {
-                return false;
-            }
-        }
+        function renderHistoryUI(history) {
+            const wrap = document.getElementById("history-list");
+            const list = Array.isArray(history) ? history : [];
 
-        function saveCachedMember(patch) {
-            try {
-                const prev = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
-                localStorage.setItem(CACHE_KEY, JSON.stringify({ ...prev, ...patch }));
-            } catch (e) {}
-        }
-
-        async function initializeLiff() {
-            applyPageTheme("一般會員");
-            const hasCache = loadCachedMember();
-
-            if (hasCache && currentUserId) {
-                fetchMemberData(currentUserId, document.getElementById('user-name').innerText, "");
-            }
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const testUid = urlParams.get('uid');
-            if (testUid) {
-                fetchMemberData(testUid, "測試會員", "");
+            if (!list.length) {
+                wrap.innerHTML = `<p class="text-sm text-slate-400 py-2">尚無交易紀錄</p>`;
                 return;
             }
 
+            wrap.innerHTML = list.map(function (item) {
+                const amt = Number(item.amount || 0);
+                const signText = amt > 0 ? `+${amt} 元` : `${amt} 元`;
+                const colorClass = amt > 0 ? "text-emerald-700" : "text-rose-700";
+
+                return `
+                    <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-800 truncate">${item.remark || "餘額異動"}</p>
+                            <p class="text-xs text-slate-400">${item.time || ""}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="font-bold ${colorClass}">${signText}</p>
+                            <p class="text-xs text-slate-500">餘額 ${Number(item.balance || 0)} 元</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function loadMemberCenter(uid) {
+            const target = String(uid || "").trim();
+            if (!target) {
+                document.getElementById("m-name").textContent = "請先輸入會員 UID";
+                document.getElementById("uid-fallback-box").classList.remove("hidden");
+                renderBirthdayUI("", null);
+                renderCouponsUI([]);
+                return;
+            }
+
+            activeUid = target;
+            document.getElementById("manual-uid-input").value = target;
+
             try {
-                await liff.init({ liffId: MY_LIFF_ID });
-                if (!liff.isLoggedIn()) {
-                    liff.login();
+                const res = await fetch(`${MEMBER_GAS_URL}?action=getMemberAll&uid=${encodeURIComponent(target)}&t=${Date.now()}`);
+                const data = await res.json();
+                if (!data.success) {
+                    document.getElementById("m-name").textContent = data.message || "查詢失敗";
                     return;
                 }
-                const profile = await liff.getProfile();
-                setUserAvatar(profile.pictureUrl || "");
-                saveCachedMember({
-                    userId: profile.userId,
-                    name: profile.displayName,
-                    pictureUrl: profile.pictureUrl || ""
-                });
-                fetchMemberData(profile.userId, profile.displayName, profile.pictureUrl || "");
-            } catch (error) {
-                console.error("LIFF 初始化失敗", error);
+
+                renderProfile(data);
+                renderBirthdayUI(data.birthday || "", data.birthMonth || null);
+                renderCouponsUI(data.coupons || []);
+                renderHistoryUI(data.history || []);
+            } catch (e) {
+                document.getElementById("m-name").textContent = "連線失敗，請稍後再試";
             }
         }
 
-        function fetchMemberData(userId, displayName, pictureUrl) {
-            currentUserId = userId;
-            document.getElementById('user-name').innerText = displayName;
-            document.getElementById('user-id-short').innerText = userId.slice(-4);
-            renderMemberQRCode(userId);
-            if (pictureUrl) setUserAvatar(pictureUrl);
+        async function saveMemberBirthday() {
+            const uid = activeUid || resolveInitialUid();
+            const birthday = document.getElementById("bday-input").value.trim();
 
-            const syncDot = document.getElementById('sync-dot');
-            syncDot.classList.remove('hidden');
+            if (!uid) {
+                alert("找不到會員編號");
+                return;
+            }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) {
+                alert("請先選擇完整的生日日期");
+                return;
+            }
 
-            fetch(`${GAS_WEB_APP_URL}?action=getMemberAll&uid=${encodeURIComponent(userId)}&userId=${encodeURIComponent(userId)}&name=${encodeURIComponent(displayName)}&t=${Date.now()}`)
-                .then(res => res.json())
-                .then(data => {
-                    syncDot.classList.add('hidden');
-                    if (data.success) {
-                        const finalName = data.name || displayName;
-                        document.getElementById('user-name').innerText = finalName;
-                        if (data.pictureUrl) setUserAvatar(data.pictureUrl);
-                        renderMemberQRCode(userId);
+            try {
+                const res = await fetch(`${MEMBER_GAS_URL}?action=updateBirthday&uid=${encodeURIComponent(uid)}&birthday=${encodeURIComponent(birthday)}`);
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message || "儲存生日失敗");
+                    return;
+                }
 
-                        const parsedBal = parseBalance(data);
-                        const finalBal = parsedBal !== null ? parsedBal : 0;
-                        document.getElementById('user-balance').innerText = finalBal + " 元";
-
-                        if (typeof data.couponCount === "number") {
-                            currentCouponCount = data.couponCount;
-                            document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
-                        }
-
-                        const finalLevel = data.level || "一般會員";
-                        applyPageTheme(finalLevel);
-                        renderHistoryList(data.history || []);
-
-                        saveCachedMember({
-                            userId: userId,
-                            name: finalName,
-                            pictureUrl: data.pictureUrl || pictureUrl || "",
-                            balance: finalBal,
-                            couponCount: currentCouponCount,
-                            level: finalLevel,
-                            history: data.history || []
-                        });
-                    }
-                })
-                .catch(() => {
-                    syncDot.classList.add('hidden');
-                });
+                renderBirthdayUI(data.birthday, data.birthMonth);
+                if (data.coupons) {
+                    renderCouponsUI(data.coupons);
+                } else {
+                    loadMemberCenter(uid);
+                }
+            } catch (e) {
+                alert("儲存生日連線失敗");
+            }
         }
 
-        initializeLiff();
+        function askConfirmCoupon(couponId, couponTitle) {
+            pendingCoupon = { id: couponId, title: couponTitle };
+            document.getElementById("coupon-confirm-text").textContent =
+                `確定要現在使用「${couponTitle}」嗎？確認後即會核銷且無法復原。`;
+            document.getElementById("coupon-confirm-modal").classList.remove("hidden");
+        }
+
+        function closeCouponConfirm() {
+            pendingCoupon = null;
+            document.getElementById("coupon-confirm-modal").classList.add("hidden");
+        }
+
+        document.getElementById("coupon-confirm-ok-btn").addEventListener("click", async function () {
+            if (!pendingCoupon) return;
+            const uid = activeUid || resolveInitialUid();
+            const target = pendingCoupon;
+            closeCouponConfirm();
+
+            if (!uid) {
+                alert("找不到會員編號");
+                return;
+            }
+
+            try {
+                const url = `${MEMBER_GAS_URL}?action=redeemCoupon`
+                    + `&uid=${encodeURIComponent(uid)}`
+                    + `&couponId=${encodeURIComponent(target.id)}`
+                    + `&couponTitle=${encodeURIComponent(target.title)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message || "使用優惠券失敗");
+                    return;
+                }
+
+                if (data.coupons) {
+                    renderCouponsUI(data.coupons);
+                } else {
+                    loadMemberCenter(uid);
+                }
+                alert(`已完成使用「${target.title}」`);
+            } catch (e) {
+                alert("核銷連線失敗");
+            }
+        });
+
+        loadMemberCenter(resolveInitialUid());
     </script>
 </body>
 </html>
