@@ -91,11 +91,15 @@
                             <p id="card-sub" class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">MEMBER TIER</p>
                             <h2 id="user-name" class="text-xl font-extrabold tracking-tight mt-0.5 truncate">The創會員</h2>
                             <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
-                                <span id="card-id-box" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+                                <!-- 保留節點供既有腳本更新，畫面預設隱藏不顯示 ID -->
+                                <span id="card-id-box" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
                                     ID: <span id="user-id-short">----</span>
                                 </span>
                                 <span id="birthday-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
                                     🎂 生日未設定
+                                </span>
+                                <span id="level-expiry-chip" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+                                    ⏳ 依餘額與180天規則計算
                                 </span>
                             </div>
                         </div>
@@ -224,7 +228,7 @@
 
             <div class="rounded-xl bg-slate-100/90 px-3 py-2.5 text-[11px] text-slate-600 space-y-1 leading-relaxed">
                 <p>⊹ 儲值餘額累計達對應門檻即自動升級，無需單筆一次儲值 $3,000</p>
-                <p>⊹ 連續 180 天無任何儲值或消費異動，等級將依目前儲值餘額對應等級重新計算</p>
+                <p>⊹ 連續 180 天無任何儲值或消費異動，將依目前儲值餘額對應門檻重新計算等級（有異動會重新計算）</p>
             </div>
 
             <button type="button" onclick="closeTierModal()" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">知道了</button>
@@ -250,7 +254,7 @@
     <script>
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v14";
+        const CACHE_KEY = "thechuang_diy_member_cache_v15";
 
         const PAGE_THEMES = {
             "一般會員": {
@@ -265,7 +269,8 @@
                 header: "bg-white/85 text-slate-900 border-white/75",
                 summary: "bg-white/86 text-slate-900 border-white/90",
                 luster: "linear-gradient(125deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.06) 45%, rgba(148,163,184,0.14) 100%)",
-                idBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
+                idBox: "hidden text-slate-700 border border-slate-900/10",
+                chipBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
                 divider: "border-slate-900/10",
                 valueText: "text-slate-900",
                 badge: "bg-white/90 text-slate-800 border-white",
@@ -287,7 +292,8 @@
                 header: "bg-white/85 text-slate-900 border-white/75",
                 summary: "bg-slate-100/84 text-slate-900 border-white/95",
                 luster: "linear-gradient(122deg, rgba(255,255,255,0.62) 0%, rgba(226,232,240,0.18) 38%, rgba(100,116,139,0.18) 68%, rgba(255,255,255,0.42) 100%)",
-                idBox: "bg-slate-700/12 text-slate-800 border border-slate-500/25",
+                idBox: "hidden text-slate-800 border border-slate-500/25",
+                chipBox: "bg-slate-700/12 text-slate-800 border border-slate-500/25",
                 divider: "border-slate-700/15",
                 valueText: "text-slate-900",
                 badge: "bg-slate-100/95 text-slate-800 border-slate-300",
@@ -309,7 +315,8 @@
                 header: "bg-[#fffaf0]/88 text-amber-950 border-amber-200/80",
                 summary: "bg-[#fffdf8]/88 text-amber-950 border-amber-200/90",
                 luster: "linear-gradient(125deg, rgba(255,255,255,0.42) 0%, rgba(254,240,138,0.12) 42%, rgba(217,119,6,0.12) 100%)",
-                idBox: "bg-amber-900/10 text-amber-950 border border-amber-900/15",
+                idBox: "hidden text-amber-950 border border-amber-900/15",
+                chipBox: "bg-amber-900/10 text-amber-950 border border-amber-900/15",
                 divider: "border-amber-950/15",
                 valueText: "text-amber-950",
                 badge: "bg-amber-100/95 text-amber-900 border-amber-300",
@@ -331,7 +338,8 @@
                 header: "bg-black/75 text-white border-amber-400/25",
                 summary: "bg-zinc-950/78 text-white border-amber-400/45",
                 luster: "linear-gradient(122deg, rgba(251,191,36,0.18) 0%, rgba(255,255,255,0.05) 40%, rgba(245,158,11,0.10) 72%, rgba(253,224,71,0.15) 100%)",
-                idBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
+                idBox: "hidden text-amber-200 border border-amber-400/30",
+                chipBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
                 divider: "border-white/15",
                 valueText: "text-amber-300",
                 badge: "bg-zinc-900/90 text-amber-300 border-amber-400/50",
@@ -348,9 +356,43 @@
         let currentUserId = "";
         let currentCouponCount = 2;
         let currentBirthday = "";
+        let currentLevelValidUntil = "";
         let usedCouponIds = {};
         let selectedCoupon = null;
         let lastAppliedBgImage = "";
+
+        function formatDisplayDate(rawVal) {
+            if (!rawVal) return "";
+            const str = String(rawVal).trim();
+            const match = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            if (match) {
+                const y = match[1];
+                const m = String(match[2]).padStart(2, "0");
+                const d = String(match[3]).padStart(2, "0");
+                return `${y}/${m}/${d}`;
+            }
+            const parsed = new Date(str);
+            if (!Number.isNaN(parsed.getTime())) {
+                const y = parsed.getFullYear();
+                const m = String(parsed.getMonth() + 1).padStart(2, "0");
+                const d = String(parsed.getDate()).padStart(2, "0");
+                return `${y}/${m}/${d}`;
+            }
+            return str;
+        }
+
+        function updateLevelExpiryChip(validUntilRaw) {
+            const formatted = formatDisplayDate(validUntilRaw);
+            currentLevelValidUntil = formatted;
+            const chip = document.getElementById("level-expiry-chip");
+            if (!chip) return;
+
+            if (formatted) {
+                chip.innerText = `⏳ 維持至 ${formatted}（無異動重算）`;
+            } else {
+                chip.innerText = "⏳ 依餘額與180天規則計算";
+            }
+        }
 
         function openTierModal() {
             ["白銀會員", "黃金會員", "皇家會員"].forEach(lv => {
@@ -610,8 +652,9 @@
             document.getElementById('card-luster').style.background = t.luster;
 
             document.getElementById('card-sub').innerText = t.subTitle;
-            document.getElementById('card-id-box').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
-            document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
+            document.getElementById('card-id-box').className = `hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
+            document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.chipBox}`;
+            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.chipBox}`;
 
             document.getElementById('tier-perk-box').className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
             document.getElementById('tier-perk-title').innerText = t.perkTitle;
@@ -739,6 +782,7 @@
                 }
                 if (cached.level) applyPageTheme(cached.level);
                 updateBirthdayAndCouponState(cached.birthday || "", null);
+                updateLevelExpiryChip(cached.levelValidUntil || "");
                 if (cached.history) renderHistoryList(cached.history);
                 return Boolean(cached.userId);
             } catch (e) {
@@ -756,6 +800,7 @@
         async function initializeLiff() {
             applyPageTheme("一般會員");
             updateBirthdayAndCouponState("", null);
+            updateLevelExpiryChip("");
             const hasCache = loadCachedMember();
 
             if (hasCache && currentUserId) {
@@ -811,8 +856,11 @@
                         }
 
                         const finalLevel = data.level || "一般會員";
+                        const rawValidUntil = data.levelValidUntil || data.validUntil || data.expireDate || "";
+
                         applyPageTheme(finalLevel);
                         updateBirthdayAndCouponState(data.birthday || "", data.coupons || null);
+                        updateLevelExpiryChip(rawValidUntil);
                         renderHistoryList(data.history || []);
 
                         saveCachedMember({
@@ -822,6 +870,7 @@
                             balance: finalBal,
                             couponCount: currentCouponCount,
                             level: finalLevel,
+                            levelValidUntil: currentLevelValidUntil,
                             birthday: data.birthday || "",
                             usedCouponIds: usedCouponIds,
                             history: data.history || []
