@@ -57,31 +57,6 @@
             position: relative;
             z-index: 1;
         }
-
-        /* 優惠券顏色主題（直接指定色碼確保一定生效） */
-        .cp-theme-purple { border-left: 4px solid #9333ea !important; }
-        .cp-theme-purple .cp-pill { background-color: #f3e8ff; color: #6b21a8; }
-        .cp-theme-purple .cp-btn-use { background: linear-gradient(to bottom, #a855f7, #7e22ce); color: #ffffff; }
-
-        .cp-theme-amber { border-left: 4px solid #f59e0b !important; }
-        .cp-theme-amber .cp-pill { background-color: #fef3c7; color: #92400e; }
-        .cp-theme-amber .cp-btn-use { background: linear-gradient(to bottom, #fbbf24, #f59e0b); color: #ffffff; }
-
-        .cp-theme-emerald { border-left: 4px solid #10b981 !important; }
-        .cp-theme-emerald .cp-pill { background-color: #d1fae5; color: #065f46; }
-        .cp-theme-emerald .cp-btn-use { background: linear-gradient(to bottom, #10b981, #059669); color: #ffffff; }
-
-        .cp-theme-rose { border-left: 4px solid #f43f5e !important; }
-        .cp-theme-rose .cp-pill { background-color: #ffe4e6; color: #9f1239; }
-        .cp-theme-rose .cp-btn-use { background: linear-gradient(to bottom, #f43f5e, #e11d48); color: #ffffff; }
-
-        .cp-theme-sky { border-left: 4px solid #0ea5e9 !important; }
-        .cp-theme-sky .cp-pill { background-color: #e0f2fe; color: #075985; }
-        .cp-theme-sky .cp-btn-use { background: linear-gradient(to bottom, #0ea5e9, #0284c7); color: #ffffff; }
-
-        .cp-theme-slate { border-left: 4px solid #334155 !important; }
-        .cp-theme-slate .cp-pill { background-color: #e2e8f0; color: #1e293b; }
-        .cp-theme-slate .cp-btn-use { background: linear-gradient(to bottom, #334155, #0f172a); color: #ffffff; }
     </style>
 </head>
 <body class="pb-12">
@@ -185,17 +160,17 @@
             <div id="join-coupons-list" class="space-y-3"></div>
 
             <!-- 生日專屬券 -->
-            <div id="coupon-card-CP01" class="coupon-item cp-theme-amber rounded-2xl shadow-sm border p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
+            <div id="coupon-card-CP01" class="coupon-item rounded-2xl shadow-sm border border-l-4 border-l-amber-500 p-4 flex justify-between items-center backdrop-blur-xl transition-opacity">
                 <div class="pr-2">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span id="cp01-tag-badge" class="cp-pill text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
+                        <span id="cp01-tag-badge" class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold tracking-wide">生日專屬</span>
                         <span id="cp01-month-badge" class="text-[10px] bg-amber-500/15 text-amber-700 px-2 py-0.5 rounded-full font-bold">限生日當月</span>
                         <span id="cp01-top-desc" class="text-xs opacity-80"></span>
                     </div>
                     <h4 id="cp01-title" class="font-bold text-sm mt-1.5 tracking-tight">壽星獨享 85 折優惠券</h4>
                     <p id="cp01-valid-text" class="text-[11px] opacity-70 mt-0.5">請先設定生日，限生日當月使用</p>
                 </div>
-                <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', document.getElementById('cp01-title').innerText)" class="cp-btn-use text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
+                <button type="button" id="coupon-btn-CP01" onclick="openRedeemModal('CP01', document.getElementById('cp01-title').innerText)" class="bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
             </div>
 
             <!-- 其他專屬發放優惠券容器 -->
@@ -296,71 +271,96 @@
     <script>
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v26";
+        const CACHE_KEY = "thechuang_diy_member_cache_v25";
 
-        const COLOR_KEYS = ["purple", "amber", "emerald", "rose", "sky", "slate"];
+        const COLOR_STYLES = {
+            purple: {
+                border: "border-l-purple-600",
+                pill: "bg-purple-100 text-purple-800",
+                btn: "bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800"
+            },
+            amber: {
+                border: "border-l-amber-500",
+                pill: "bg-amber-100 text-amber-800",
+                btn: "bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600"
+            },
+            emerald: {
+                border: "border-l-emerald-500",
+                pill: "bg-emerald-100 text-emerald-800",
+                btn: "bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700"
+            },
+            rose: {
+                border: "border-l-rose-500",
+                pill: "bg-rose-100 text-rose-800",
+                btn: "bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700"
+            },
+            sky: {
+                border: "border-l-sky-500",
+                pill: "bg-sky-100 text-sky-800",
+                btn: "bg-gradient-to-b from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700"
+            },
+            slate: {
+                border: "border-l-slate-700",
+                pill: "bg-slate-200 text-slate-800",
+                btn: "bg-gradient-to-b from-slate-700 to-slate-900 hover:from-slate-800 hover:to-black"
+            }
+        };
 
         const COLOR_ALIASES = {
             purple: "purple",
             violet: "purple",
             indigo: "purple",
-            "紫": "purple",
-            "紫色": "purple",
+            紫: "purple",
+            紫色: "purple",
             amber: "amber",
             yellow: "amber",
             gold: "amber",
             orange: "amber",
-            "黃": "amber",
-            "黃色": "amber",
-            "金": "amber",
-            "金色": "amber",
-            "橘": "amber",
-            "橘色": "amber",
-            "橙": "amber",
+            黃: "amber",
+            黃色: "amber",
+            金: "amber",
+            金色: "amber",
+            橘: "amber",
+            橘色: "amber",
+            橙: "amber",
             emerald: "emerald",
             green: "emerald",
             teal: "emerald",
-            "綠": "emerald",
-            "綠色": "emerald",
+            綠: "emerald",
+            綠色: "emerald",
             rose: "rose",
             red: "rose",
             pink: "rose",
-            "紅": "rose",
-            "紅色": "rose",
-            "粉": "rose",
-            "粉色": "rose",
-            "粉紅": "rose",
+            紅: "rose",
+            紅色: "rose",
+            粉: "rose",
+            粉色: "rose",
+            粉紅: "rose",
             sky: "sky",
             blue: "sky",
             cyan: "sky",
-            "藍": "sky",
-            "藍色": "sky",
+            藍: "sky",
+            藍色: "sky",
             slate: "slate",
             gray: "slate",
             grey: "slate",
             black: "slate",
-            "灰": "slate",
-            "灰色": "slate",
-            "黑": "slate",
-            "黑色": "slate"
+            灰: "slate",
+            灰色: "slate",
+            黑: "slate",
+            黑色: "slate"
         };
 
-        function extractCouponColorRaw(item) {
-            if (!item) return "";
-            return item.color || item.bgColor || item.theme || item.style || item.badgeColor || item.cardColor || "";
-        }
-
-        function resolveCouponColor(item, fallbackKey) {
-            const rawColor = extractCouponColorRaw(item);
+        function resolveCouponColor(rawColor, fallbackKey) {
             const cleaned = String(rawColor || "").trim().toLowerCase();
-            if (COLOR_KEYS.includes(cleaned)) return cleaned;
+            if (COLOR_STYLES[cleaned]) return cleaned;
             if (COLOR_ALIASES[cleaned]) return COLOR_ALIASES[cleaned];
             for (const key of Object.keys(COLOR_ALIASES)) {
                 if (cleaned.includes(key.toLowerCase())) {
                     return COLOR_ALIASES[key];
                 }
             }
-            return COLOR_KEYS.includes(fallbackKey) ? fallbackKey : "purple";
+            return COLOR_STYLES[fallbackKey] ? fallbackKey : "purple";
         }
 
         const PAGE_THEMES = {
@@ -492,12 +492,12 @@
         function setBalanceDisplay(val, isSyncing) {
             const el = document.getElementById("user-balance");
             if (!el) return;
-            if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) {
+            if (isSyncing || val === null || val === undefined || val === "" || Number.isNaN(Number(val))) {
                 el.innerText = "-- 元";
                 el.classList.add("opacity-60");
             } else {
                 el.innerText = `${Number(val)} 元`;
-                el.classList.toggle("opacity-60", Boolean(isSyncing));
+                el.classList.remove("opacity-60");
             }
         }
 
@@ -654,18 +654,19 @@
             const title = String(item.title || cid);
             const topDesc = String(item.desc || "");
             const bottomValidText = String(item.validText || "有效期限依券面說明");
-            const colorKey = resolveCouponColor(item, defaultColorKey);
+            const colorKey = resolveCouponColor(item.color, defaultColorKey);
+            const cStyle = COLOR_STYLES[colorKey] || COLOR_STYLES[defaultColorKey] || COLOR_STYLES.purple;
             const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
 
             const card = document.createElement("div");
             card.id = `coupon-card-${cid}`;
-            card.className = `coupon-item cp-theme-${colorKey} rounded-2xl shadow-sm border p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!usable ? "opacity-60" : ""} ${t.cardItem}`;
+            card.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${cStyle.border} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!usable ? "opacity-60" : ""} ${t.cardItem}`;
 
             const left = document.createElement("div");
             left.className = "pr-2";
             left.innerHTML = `
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="cp-pill text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wide">${badgeText}</span>
+                    <span class="text-[10px] ${cStyle.pill} px-2 py-0.5 rounded-full font-bold tracking-wide">${badgeText}</span>
                     ${topDesc ? `<span class="text-xs opacity-80">${topDesc}</span>` : ""}
                 </div>
                 <h4 class="font-bold text-sm mt-1.5 tracking-tight">${title}</h4>
@@ -685,7 +686,7 @@
                 btn.className = "bg-slate-400 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
             } else {
                 btn.innerText = "使用";
-                btn.className = "cp-btn-use text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0";
+                btn.className = `${cStyle.btn} text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0`;
                 btn.onclick = () => openRedeemModal(cid, title);
             }
 
@@ -711,7 +712,6 @@
 
             const list = Array.isArray(backendCoupons) ? backendCoupons : [];
             currentCouponsList = list;
-            console.log("backendCoupons:", list);
 
             list.forEach(item => {
                 if (item && item.used && item.id) {
@@ -757,14 +757,15 @@
             const cp01ValidText = document.getElementById("cp01-valid-text");
 
             const titleText = (bdayItem && bdayItem.title) ? String(bdayItem.title) : "壽星獨享 85 折優惠券";
-            const bdayColorKey = resolveCouponColor(bdayItem, "amber");
+            const bdayColorKey = resolveCouponColor(bdayItem && bdayItem.color, "amber");
+            const bdayStyle = COLOR_STYLES[bdayColorKey] || COLOR_STYLES.amber;
             const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
 
             if (cp01Title) cp01Title.innerText = titleText;
             if (cp01Desc) cp01Desc.innerText = (bdayItem && bdayItem.desc) ? String(bdayItem.desc) : "";
             if (cp01TagBadge) {
                 cp01TagBadge.innerText = (bdayItem && bdayItem.tagText) ? String(bdayItem.tagText) : "生日專屬";
-                cp01TagBadge.className = "cp-pill text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wide";
+                cp01TagBadge.className = `text-[10px] ${bdayStyle.pill} px-2 py-0.5 rounded-full font-bold tracking-wide`;
             }
             if (cp01MonthBadge) cp01MonthBadge.innerText = birthMonth ? `限 ${birthMonth} 月` : "限生日當月";
             if (cp01ValidText) {
@@ -781,7 +782,7 @@
             if (cp01Usable) usableCount += 1;
 
             if (cp01Card) {
-                cp01Card.className = `coupon-item cp-theme-${bdayColorKey} rounded-2xl shadow-sm border p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!cp01Usable ? "opacity-60" : ""} ${t.cardItem}`;
+                cp01Card.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${bdayStyle.border} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!cp01Usable ? "opacity-60" : ""} ${t.cardItem}`;
             }
 
             if (cp01Btn) {
@@ -797,7 +798,7 @@
                 } else {
                     cp01Btn.innerText = "使用";
                     cp01Btn.disabled = false;
-                    cp01Btn.className = "cp-btn-use text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0";
+                    cp01Btn.className = `${bdayStyle.btn} text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0`;
                 }
             }
 
@@ -1007,6 +1008,7 @@
         async function fetchMemberAll(uid, displayName) {
             if (!uid) return;
             setSyncing(true);
+            setBalanceDisplay(null, true);
             try {
                 const params = new URLSearchParams({
                     action: "getMemberAll",
@@ -1040,6 +1042,7 @@
             }
 
             setSyncing(true);
+            setBalanceDisplay(null, true);
             try {
                 const params = new URLSearchParams({
                     action: "updateBirthday",
@@ -1081,6 +1084,7 @@
             const { id, title } = selectedCoupon;
             closeRedeemModal();
             setSyncing(true);
+            setBalanceDisplay(null, true);
 
             try {
                 const params = new URLSearchParams({
@@ -1107,6 +1111,7 @@
 
         (async function initApp() {
             applyTheme("一般會員");
+            setBalanceDisplay(null, true);
             try {
                 await liff.init({ liffId: MY_LIFF_ID });
                 if (!liff.isLoggedIn()) {
