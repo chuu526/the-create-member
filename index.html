@@ -179,7 +179,7 @@
                 <button type="button" id="coupon-btn-CP02" onclick="openRedeemModal('CP02', '滿 $1000 折 $100')" class="bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0">使用</button>
             </div>
 
-            <!-- 後台發放的專屬券容器 -->
+            <!-- 後台發放的專屬券 / 入會禮容器 -->
             <div id="extra-coupons-list" class="space-y-3"></div>
         </section>
 
@@ -542,9 +542,11 @@
                 const cid = String(item.id || "").trim();
                 if (!cid) return;
                 const isUsed = Boolean(item.used || usedCouponIds[cid]);
+                const isJoinCoupon = Boolean(item.isDefaultJoin || /welcome|join/i.test(cid));
+                const badgeText = isJoinCoupon ? "入會禮" : "專屬發放";
                 const title = String(item.title || cid);
-                const desc = String(item.desc || "專屬優惠券");
-                const validText = String(item.validText || "有效期限依券面說明");
+                const topDesc = String(item.desc || "專屬優惠券");
+                const bottomValidText = String(item.validText || "有效期限依券面說明");
                 const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
 
                 const card = document.createElement("div");
@@ -555,11 +557,11 @@
                 left.className = "pr-2";
                 left.innerHTML = `
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold tracking-wide">專屬發放</span>
-                        <span class="text-[10px] opacity-70">${validText}</span>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold tracking-wide">${badgeText}</span>
+                        <span class="text-xs opacity-80">${topDesc}</span>
                     </div>
                     <h4 class="font-bold text-sm mt-1.5 tracking-tight">${title}</h4>
-                    <p class="text-xs opacity-75 mt-0.5">${desc}</p>
+                    <p class="text-[11px] opacity-70 mt-0.5">${bottomValidText}</p>
                 `;
 
                 const btn = document.createElement("button");
@@ -569,6 +571,10 @@
                     btn.innerText = "已核銷";
                     btn.disabled = true;
                     btn.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
+                } else if (item.usable === false && item.reason) {
+                    btn.innerText = item.reason;
+                    btn.disabled = true;
+                    btn.className = "bg-slate-400 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
                 } else {
                     btn.innerText = "使用";
                     btn.className = "bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0";
@@ -581,7 +587,14 @@
             });
         }
 
-        function updateBirthdayAndCouponState(birthdayStr, backendCoupons) {
+        function setCouponCountDisplay(count) {
+            const num = Math.max(0, Number(count) || 0);
+            currentCouponCount = num;
+            const el = document.getElementById("coupon-count");
+            if (el) el.innerText = `${num} 張`;
+        }
+
+        function updateBirthdayAndCouponState(birthdayStr, backendCoupons, backendCount) {
             const cleanBday = /^\d{4}-\d{2}-\d{2}$/.test(String(birthdayStr || "")) ? String(birthdayStr) : "";
             currentBirthday = cleanBday;
 
@@ -617,348 +630,349 @@
             const cp01Valid = document.getElementById("cp01-valid-text");
             const cp01Badge = document.getElementById("cp01-month-badge");
 
+            const isCp01Used = Boolean(usedCouponIds["CP01"]);
+
             if (birthMonth) {
                 cp01Title.innerText = `${birthMonth}月壽星獨享 85 折優惠券`;
                 cp01Badge.innerText = `限 ${birthMonth} 月使用`;
-                cp01Valid.innerText = isBirthMonthNow
-                    ? `有效期間：${birthMonth} 月生日當月（本月可使用）`
-                    : `有效期間：限 ${birthMonth} 月生日當月使用`;
+                cp01Valid.innerText = `有效期間：限 ${birthMonth} 月生日當月使用`;
             } else {
                 cp01Title.innerText = "壽星獨享 85 折優惠券";
                 cp01Badge.innerText = "限生日當月";
-                cp01Valid.innerText = "有效期間：設定生日後顯示對應月份（限當月使用）";
+                cp01Valid.innerText = "請先設定生日，限生日當月使用";
             }
 
-            if (usedCouponIds["CP01"]) {
+            if (isCp01Used) {
                 cp01Card.classList.add("opacity-50");
                 cp01Btn.innerText = "已核銷";
                 cp01Btn.disabled = true;
                 cp01Btn.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
             } else if (!birthMonth) {
-                cp01Card.classList.remove("opacity-50");
-                cp01Btn.innerText = "先設生日";
+                cp01Card.classList.add("opacity-75");
+                cp01Btn.innerText = "未設生日";
                 cp01Btn.disabled = true;
-                cp01Btn.className = "bg-slate-400/80 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
+                cp01Btn.className = "bg-slate-400 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
             } else if (!isBirthMonthNow) {
-                cp01Card.classList.remove("opacity-50");
-                cp01Btn.innerText = `限 ${birthMonth} 月使用`;
+                cp01Card.classList.add("opacity-75");
+                cp01Btn.innerText = `限${birthMonth}月使用`;
                 cp01Btn.disabled = true;
-                cp01Btn.className = "bg-slate-400/80 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
+                cp01Btn.className = "bg-slate-400 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
             } else {
-                cp01Card.classList.remove("opacity-50");
+                cp01Card.classList.remove("opacity-50", "opacity-75");
                 cp01Btn.innerText = "使用";
                 cp01Btn.disabled = false;
                 cp01Btn.className = "bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0";
             }
 
+            const cp02Card = document.getElementById("coupon-card-CP02");
+            const cp02Btn = document.getElementById("coupon-btn-CP02");
             if (usedCouponIds["CP02"]) {
-                const cp02Card = document.getElementById("coupon-card-CP02");
-                const cp02Btn = document.getElementById("coupon-btn-CP02");
-                if (cp02Card) cp02Card.classList.add("opacity-50");
-                if (cp02Btn) {
-                    cp02Btn.innerText = "已核銷";
-                    cp02Btn.disabled = true;
-                    cp02Btn.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
-                }
+                cp02Card.classList.add("opacity-50");
+                cp02Btn.innerText = "已核銷";
+                cp02Btn.disabled = true;
+                cp02Btn.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
             }
 
             renderExtraCoupons(currentCouponsList);
+
+            if (Array.isArray(backendCoupons)) {
+                const usableTotal = backendCoupons.filter(c => c && c.usable === true).length;
+                setCouponCountDisplay(usableTotal);
+            } else if (typeof backendCount === "number" && !Number.isNaN(backendCount)) {
+                setCouponCountDisplay(backendCount);
+            }
+        }
+
+        function applyTheme(levelName) {
+            const lv = PAGE_THEMES[levelName] ? levelName : "一般會員";
+            currentLevel = lv;
+            const t = PAGE_THEMES[lv];
+
+            const bgLayer = document.getElementById("bg-layer");
+            if (bgLayer) {
+                bgLayer.style.backgroundColor = t.bgFallbackColor;
+                if (t.bgImage && t.bgImage !== lastAppliedBgImage) {
+                    const imgPath = t.bgImage.replace(/^url\(['"]?|['"]?\)$/g, "");
+                    const preloader = new Image();
+                    preloader.onload = () => {
+                        bgLayer.style.backgroundImage = t.bgImage;
+                        lastAppliedBgImage = t.bgImage;
+                    };
+                    preloader.onerror = () => {
+                        bgLayer.style.backgroundImage = "none";
+                    };
+                    preloader.src = imgPath;
+                }
+            }
+
+            const softBlend = document.getElementById("bg-soft-blend");
+            if (softBlend) {
+                if (lv === "皇家會員") {
+                    softBlend.style.background = "linear-gradient(180deg, rgba(15,23,42,0.28) 0%, rgba(15,23,42,0.52) 100%)";
+                } else if (lv === "黃金會員") {
+                    softBlend.style.background = "linear-gradient(180deg, rgba(255,251,235,0.25) 0%, rgba(254,243,199,0.42) 100%)";
+                } else {
+                    softBlend.style.background = "linear-gradient(180deg, rgba(248,250,252,0.26) 0%, rgba(226,232,240,0.42) 100%)";
+                }
+            }
+
+            const header = document.getElementById("top-header");
+            if (header) header.className = `backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
+
+            const badge = document.getElementById("member-level-badge");
+            if (badge) {
+                badge.innerText = lv;
+                badge.className = `text-xs font-semibold px-3 py-1 rounded-full border tracking-wide cursor-pointer active:scale-[0.98] transition ${t.badge}`;
+            }
+
+            const summary = document.getElementById("member-summary");
+            if (summary) summary.className = `luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all ${t.summary}`;
+
+            const luster = document.getElementById("card-luster");
+            if (luster) luster.style.background = t.luster;
+
+            const cardSub = document.getElementById("card-sub");
+            if (cardSub) cardSub.innerText = t.subTitle;
+
+            const idBox = document.getElementById("card-id-box");
+            if (idBox) idBox.className = `${t.idBox} text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide`;
+
+            const bdayChip = document.getElementById("birthday-chip");
+            if (bdayChip) bdayChip.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap ${t.chipBox}`;
+
+            const expiryChip = document.getElementById("level-expiry-chip");
+            if (expiryChip) expiryChip.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer active:scale-[0.98] transition ${t.chipBox}`;
+
+            const perkBox = document.getElementById("tier-perk-box");
+            if (perkBox) perkBox.className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
+
+            const perkTitle = document.getElementById("tier-perk-title");
+            if (perkTitle) perkTitle.innerText = t.perkTitle;
+
+            const perkDesc = document.getElementById("tier-perk-desc");
+            if (perkDesc) perkDesc.innerText = t.perkDesc;
+
+            const discountTag = document.getElementById("tier-discount-tag");
+            if (discountTag) {
+                discountTag.innerText = t.discountTag;
+                discountTag.className = `text-xs font-black px-2.5 py-1 rounded-xl shrink-0 ${t.discountBadge}`;
+            }
+
+            const divider = document.getElementById("card-divider");
+            if (divider) divider.className = `grid grid-cols-2 gap-4 pt-3.5 border-t ${t.divider}`;
+
+            const balanceEl = document.getElementById("user-balance");
+            if (balanceEl) {
+                const hasOpacity60 = balanceEl.classList.contains("opacity-60");
+                balanceEl.className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText} ${hasOpacity60 ? "opacity-60" : ""}`;
+            }
+
+            const couponCountEl = document.getElementById("coupon-count");
+            if (couponCountEl) couponCountEl.className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
+
+            const tabBar = document.getElementById("tab-switcher");
+            if (tabBar) tabBar.className = `flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm ${t.tabBar}`;
+
+            document.getElementById("section-title-coupons").className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
+            document.getElementById("section-title-history").className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
+
+            document.querySelectorAll(".coupon-item").forEach(el => {
+                const isUsed = el.classList.contains("opacity-50");
+                el.className = el.className
+                    .replace(/bg-white\/\d+|bg-\[#fffdf8\]\/\d+|bg-zinc-900\/\d+|text-slate-900|text-amber-950|text-white|border-white|border-amber-200|border-white\/15/g, "")
+                    .trim();
+                el.classList.add(...t.cardItem.split(" "));
+                if (isUsed) el.classList.add("opacity-50");
+            });
+
+            const historyList = document.getElementById("history-list");
+            if (historyList) {
+                historyList.className = `rounded-2xl shadow-sm divide-y p-2 backdrop-blur-xl border ${t.cardItem}`;
+            }
+
+            updateTabStyles();
+        }
+
+        function updateTabStyles() {
+            const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
+            const btnCoupons = document.getElementById("btn-coupons");
+            const btnHistory = document.getElementById("btn-history");
+            if (!btnCoupons || !btnHistory) return;
+
+            if (currentTab === "coupons") {
+                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
+            } else {
+                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById("tab-coupons").classList.toggle("hidden", tab !== "coupons");
+            document.getElementById("tab-history").classList.toggle("hidden", tab !== "history");
+            updateTabStyles();
+        }
+
+        function renderHistory(history) {
+            const listEl = document.getElementById("history-list");
+            if (!Array.isArray(history) || history.length === 0) {
+                listEl.innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>`;
+                return;
+            }
+            listEl.innerHTML = history.map(item => {
+                const amt = Number(item.amount || 0);
+                const isPlus = amt >= 0;
+                return `
+                    <div class="py-3 px-2.5 flex justify-between items-center text-xs">
+                        <div>
+                            <p class="font-bold">${item.remark || (isPlus ? "儲值" : "消費")}</p>
+                            <p class="opacity-65 text-[11px] mt-0.5">${item.time || ""}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-extrabold ${isPlus ? "text-emerald-600" : "text-rose-500"}">${isPlus ? "+" : ""}${amt} 元</p>
+                            <p class="opacity-65 text-[11px] mt-0.5">餘額 ${item.balance ?? "--"} 元</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function applyMemberDataToUI(data, isFromCache = false) {
+            if (!data) return;
+            if (data.name) {
+                document.getElementById("user-name").innerText = data.name;
+            }
+            if (data.level) {
+                applyTheme(data.level);
+            }
+            const bal = data.diyBalance !== undefined ? data.diyBalance : data.balance;
+            setBalanceDisplay(bal, isFromCache);
+
+            const computedValidUntil = computeLevelValidUntil(data.levelValidUntil, data.history);
+            updateLevelExpiryChip(computedValidUntil);
+
+            updateBirthdayAndCouponState(data.birthday || currentBirthday, data.coupons, data.couponCount);
+            if (Array.isArray(data.history)) {
+                renderHistory(data.history);
+            }
+        }
+
+        function loadCacheForUid(uid) {
+            try {
+                const raw = localStorage.getItem(`${CACHE_KEY}_${uid}`);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveCacheForUid(uid, payload) {
+            try {
+                localStorage.setItem(`${CACHE_KEY}_${uid}`, JSON.stringify(payload));
+            } catch (e) {}
         }
 
         async function saveBirthday() {
-            const inputEl = document.getElementById("birthday-input");
-            const btnEl = document.getElementById("birthday-save-btn");
-            const bday = String(inputEl.value || "").trim();
-
-            if (!currentUserId) {
-                alert("尚未取得會員資料，請稍候再試");
-                return;
-            }
+            const input = document.getElementById("birthday-input");
+            const btn = document.getElementById("birthday-save-btn");
+            const bday = (input.value || "").trim();
             if (!/^\d{4}-\d{2}-\d{2}$/.test(bday)) {
-                alert("請先選擇完整的出生年月日");
+                alert("請選擇完整的生日日期");
+                return;
+            }
+            if (!currentUserId) {
+                alert("尚未取得會員資訊，請稍後再試");
                 return;
             }
 
-            btnEl.disabled = true;
-            btnEl.innerText = "儲存中...";
-
+            btn.disabled = true;
+            btn.innerText = "儲存中...";
             try {
-                const res = await fetch(`${GAS_WEB_APP_URL}?action=updateBirthday&uid=${encodeURIComponent(currentUserId)}&birthday=${encodeURIComponent(bday)}`);
+                const url = `${GAS_WEB_APP_URL}?action=updateBirthday&uid=${encodeURIComponent(currentUserId)}&birthday=${encodeURIComponent(bday)}`;
+                const res = await fetch(url, { cache: "no-store" });
                 const data = await res.json();
                 if (!data.success) {
-                    alert(data.message || "儲存生日失敗");
-                    btnEl.disabled = false;
-                    btnEl.innerText = "設定生日";
+                    alert(data.message || "生日設定失敗");
                     return;
                 }
-
-                updateBirthdayAndCouponState(data.birthday || bday, data.coupons || null);
-                saveCachedMember({ birthday: data.birthday || bday });
-                alert(`✅ 生日已設定為 ${data.birthday || bday}`);
-            } catch (e) {
-                alert("網路連線失敗，請稍後再試");
-                btnEl.disabled = false;
-                btnEl.innerText = "設定生日";
+                updateBirthdayAndCouponState(data.birthday || bday, data.coupons, data.couponCount);
+                const cached = loadCacheForUid(currentUserId) || {};
+                cached.birthday = data.birthday || bday;
+                if (Array.isArray(data.coupons)) cached.coupons = data.coupons;
+                if (typeof data.couponCount === "number") cached.couponCount = data.couponCount;
+                saveCacheForUid(currentUserId, cached);
+                alert("生日已設定完成！");
+            } catch (err) {
+                alert("連線失敗，請稍後再試");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "設定生日";
             }
         }
 
         function openRedeemModal(couponId, couponTitle) {
-            if (couponId === "CP01") {
-                const bMonth = getBirthMonthFromStr(currentBirthday);
-                const curMonth = new Date().getMonth() + 1;
-                if (!bMonth) {
-                    alert("請先在上方設定會員生日");
-                    return;
-                }
-                if (bMonth !== curMonth) {
-                    alert(`此優惠券限 ${bMonth} 月生日當月使用`);
-                    return;
-                }
-            }
-
             selectedCoupon = { id: couponId, title: couponTitle };
             document.getElementById("modal-coupon-title").innerText = couponTitle;
             document.getElementById("redeem-modal").classList.remove("hidden");
         }
 
         function closeRedeemModal() {
-            document.getElementById("redeem-modal").classList.add("hidden");
             selectedCoupon = null;
+            document.getElementById("redeem-modal").classList.add("hidden");
         }
 
-        function confirmRedeem() {
-            if (!selectedCoupon) return;
-
+        async function confirmRedeem() {
+            if (!selectedCoupon || !currentUserId) {
+                closeRedeemModal();
+                return;
+            }
             const { id, title } = selectedCoupon;
-            const backendCouponId = id === "CP01" ? "BDAY_GIFT" : id;
-            const cardEl = document.getElementById(`coupon-card-${id}`);
-            const btnEl = document.getElementById(`coupon-btn-${id}`);
-
-            usedCouponIds[id] = true;
-            if (cardEl) cardEl.classList.add("opacity-50");
-            if (btnEl) {
-                btnEl.innerText = "已核銷";
-                btnEl.disabled = true;
-                btnEl.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
-            }
-
-            if (currentCouponCount > 0) {
-                currentCouponCount -= 1;
-                document.getElementById("coupon-count").innerText = currentCouponCount + " 張";
-            }
-
-            saveCachedMember({
-                couponCount: currentCouponCount,
-                usedCouponIds: usedCouponIds
-            });
-
-            fetch(`${GAS_WEB_APP_URL}?action=redeemCoupon&userId=${encodeURIComponent(currentUserId)}&uid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(backendCouponId)}&couponTitle=${encodeURIComponent(title)}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data && !data.success && data.message) {
-                        alert(data.message);
-                    }
-                })
-                .catch(() => {});
-
             closeRedeemModal();
-            alert(`✅ 已完成使用：${title}`);
-        }
 
-        function normalizeLevel(levelName) {
-            const lv = String(levelName || "").trim();
-            if (lv.includes("皇家") || lv.includes("黑曜") || lv.includes("尊榮") || lv.includes("VIP")) return "皇家會員";
-            if (lv.includes("黃金") || lv.includes("金") || lv.includes("熟客")) return "黃金會員";
-            if (lv.includes("白銀") || lv.includes("銀") || lv.includes("鑽石") || lv.includes("尋樂")) return "白銀會員";
-            return "一般會員";
-        }
-
-        function applyPageTheme(levelName) {
-            const normalized = normalizeLevel(levelName);
-            currentLevel = normalized;
-            const t = PAGE_THEMES[normalized];
-
-            const bgLayer = document.getElementById("bg-layer");
-            if (lastAppliedBgImage !== t.bgImage) {
-                bgLayer.style.backgroundColor = t.bgFallbackColor;
-                bgLayer.style.backgroundImage = t.bgImage;
-                bgLayer.style.backgroundSize = "cover";
-                bgLayer.style.backgroundPosition = "center center";
-                bgLayer.style.backgroundRepeat = "no-repeat";
-                lastAppliedBgImage = t.bgImage;
-            }
-
-            document.getElementById("bg-soft-blend").style.background =
-                "radial-gradient(circle at 50% 25%, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.10) 100%)";
-
-            document.getElementById('top-header').className = `backdrop-blur-xl sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b transition-colors ${t.header}`;
-            document.getElementById('member-summary').className = `luxury-card rounded-3xl p-5 backdrop-blur-xl border transition-all ${t.summary}`;
-            document.getElementById('card-luster').style.background = t.luster;
-
-            document.getElementById('card-sub').innerText = t.subTitle;
-            document.getElementById('card-id-box').className = `hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
-            document.getElementById('birthday-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap ${t.chipBox}`;
-            document.getElementById('level-expiry-chip').className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer active:scale-[0.98] transition ${t.chipBox}`;
-
-            document.getElementById('tier-perk-box').className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
-            document.getElementById('tier-perk-title').innerText = t.perkTitle;
-            document.getElementById('tier-perk-desc').innerText = t.perkDesc;
-            const discountTag = document.getElementById('tier-discount-tag');
-            discountTag.innerText = t.discountTag;
-            discountTag.className = `text-xs font-black px-2.5 py-1 rounded-xl shrink-0 ${t.discountBadge}`;
-
-            document.getElementById('card-divider').className = `grid grid-cols-2 gap-4 pt-3.5 border-t ${t.divider}`;
-            document.getElementById('user-balance').className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
-            document.getElementById('coupon-count').className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
-
-            const badge = document.getElementById('member-level-badge');
-            badge.innerText = normalized;
-            badge.className = `text-xs font-semibold px-3 py-1 rounded-full border tracking-wide cursor-pointer active:scale-[0.98] transition ${t.badge}`;
-
-            document.getElementById('tab-switcher').className = `flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm ${t.tabBar}`;
-            document.getElementById('section-title-coupons').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
-            document.getElementById('section-title-history').className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
-
-            document.querySelectorAll('.coupon-item').forEach(el => {
-                const isUsed = el.classList.contains('opacity-50');
-                const borderAccent = el.id === 'coupon-card-CP01'
-                    ? 'border-l-amber-500'
-                    : (el.id === 'coupon-card-CP02' ? 'border-l-purple-600' : 'border-l-emerald-500');
-                el.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${borderAccent} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${isUsed ? 'opacity-50' : ''} ${t.cardItem}`;
-            });
-
-            const historyBox = document.getElementById('history-list');
-            historyBox.className = `rounded-2xl shadow-sm divide-y ${normalized === '皇家會員' ? 'divide-white/10' : 'divide-slate-900/10'} p-2 backdrop-blur-xl border ${t.cardItem}`;
-
-            switchTab(currentTab);
-        }
-
-        function switchTab(tab) {
-            currentTab = tab;
-            const t = PAGE_THEMES[currentLevel];
-            const btnCoupons = document.getElementById('btn-coupons');
-            const btnHistory = document.getElementById('btn-history');
-            const tabCoupons = document.getElementById('tab-coupons');
-            const tabHistory = document.getElementById('tab-history');
-
-            if (tab === 'coupons') {
-                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
-                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
-                tabCoupons.classList.remove('hidden');
-                tabHistory.classList.add('hidden');
-            } else {
-                btnHistory.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
-                btnCoupons.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
-                tabHistory.classList.remove('hidden');
-                tabCoupons.classList.add('hidden');
-            }
-        }
-
-        function parseBalance(data) {
-            const candidates = [data.diyBalance, data.balance, data.points];
-            for (const val of candidates) {
-                if (val !== undefined && val !== null && val !== "") {
-                    const num = Number(String(val).replace(/[^\d.-]/g, ""));
-                    if (!Number.isNaN(num)) return num;
-                }
-            }
-            return null;
-        }
-
-        function renderHistoryList(history) {
-            const historyBox = document.getElementById('history-list');
-            historyBox.replaceChildren();
-
-            if (Array.isArray(history) && history.length > 0) {
-                history.forEach(item => {
-                    const row = document.createElement('div');
-                    row.className = 'py-3 px-2 flex justify-between items-center';
-
-                    const infoWrap = document.createElement('div');
-
-                    const remarkEl = document.createElement('p');
-                    remarkEl.className = 'text-sm font-medium';
-                    remarkEl.textContent = String(item?.remark ?? '');
-
-                    const subEl = document.createElement('p');
-                    subEl.className = 'text-xs opacity-70';
-                    subEl.textContent = `${String(item?.time ?? '')} | 結餘: ${String(item?.balance ?? 0)}元`;
-
-                    infoWrap.appendChild(remarkEl);
-                    infoWrap.appendChild(subEl);
-
-                    const rawAmount = Number(item?.amount ?? 0);
-                    const amtEl = document.createElement('span');
-                    amtEl.className = `text-sm font-bold ${rawAmount > 0 ? 'text-emerald-600' : 'text-rose-500'}`;
-                    amtEl.textContent = rawAmount > 0 ? `+${rawAmount}` : String(rawAmount);
-
-                    row.appendChild(infoWrap);
-                    row.appendChild(amtEl);
-                    historyBox.appendChild(row);
-                });
-            } else {
-                const emptyEl = document.createElement('div');
-                emptyEl.className = 'py-4 px-2 text-center text-xs opacity-70';
-                emptyEl.textContent = '尚無消費或儲值紀錄';
-                historyBox.appendChild(emptyEl);
-            }
-        }
-
-        function loadCachedMember() {
             try {
-                const raw = localStorage.getItem(CACHE_KEY);
-                if (!raw) return false;
-                const cached = JSON.parse(raw);
-                if (cached.userId) {
-                    currentUserId = cached.userId;
-                    document.getElementById('user-id-short').innerText = cached.userId.slice(-4);
-                    renderMemberQRCode(cached.userId);
+                const url = `${GAS_WEB_APP_URL}?action=redeemCoupon&uid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(id)}&couponTitle=${encodeURIComponent(title)}`;
+                const res = await fetch(url, { cache: "no-store" });
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message || "核銷失敗");
+                    return;
                 }
-                if (cached.name) document.getElementById('user-name').innerText = cached.name;
-                if (cached.pictureUrl) setUserAvatar(cached.pictureUrl);
-                if (cached.balance !== undefined && cached.balance !== null && cached.balance !== "") {
-                    setBalanceDisplay(cached.balance, true);
-                } else {
-                    setBalanceDisplay(null, true);
-                }
-                if (cached.couponCount !== undefined) {
-                    currentCouponCount = cached.couponCount;
-                    document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
-                }
-                if (cached.usedCouponIds) {
-                    usedCouponIds = cached.usedCouponIds;
-                }
-                if (cached.coupons) {
-                    currentCouponsList = cached.coupons;
-                }
-                if (cached.level) applyPageTheme(cached.level);
-                updateBirthdayAndCouponState(cached.birthday || "", cached.coupons || null);
-                const cachedValid = computeLevelValidUntil(cached.levelValidUntil || "", cached.history || []);
-                updateLevelExpiryChip(cachedValid);
-                if (cached.history) renderHistoryList(cached.history);
-                return Boolean(cached.userId);
-            } catch (e) {
-                return false;
+                usedCouponIds[id] = true;
+                updateBirthdayAndCouponState(currentBirthday, data.coupons, data.couponCount);
+                const cached = loadCacheForUid(currentUserId) || {};
+                if (Array.isArray(data.coupons)) cached.coupons = data.coupons;
+                if (typeof data.couponCount === "number") cached.couponCount = data.couponCount;
+                saveCacheForUid(currentUserId, cached);
+                alert("優惠券已核銷完成！");
+            } catch (err) {
+                alert("核銷連線失敗，請稍後再試");
             }
         }
 
-        function saveCachedMember(patch) {
+        async function syncFromGAS(uid, displayName) {
+            const syncDot = document.getElementById("sync-dot");
+            if (syncDot) syncDot.classList.remove("hidden");
             try {
-                const prev = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
-                localStorage.setItem(CACHE_KEY, JSON.stringify({ ...prev, ...patch }));
-            } catch (e) {}
+                const url = `${GAS_WEB_APP_URL}?action=getMemberAll&uid=${encodeURIComponent(uid)}&name=${encodeURIComponent(displayName || "")}&t=${Date.now()}`;
+                const res = await fetch(url, { cache: "no-store" });
+                const data = await res.json();
+                if (data && data.success) {
+                    applyMemberDataToUI(data, false);
+                    saveCacheForUid(uid, data);
+                }
+            } catch (err) {
+                console.error("同步失敗:", err);
+            } finally {
+                if (syncDot) syncDot.classList.add("hidden");
+            }
         }
 
-        async function initializeLiff() {
-            applyPageTheme("一般會員");
-            updateBirthdayAndCouponState("", null);
-            updateLevelExpiryChip("");
-            setBalanceDisplay(null, true);
-            const hasCache = loadCachedMember();
-
-            if (hasCache && currentUserId) {
-                fetchMemberData(currentUserId, document.getElementById('user-name').innerText, "");
-            }
+        async function initApp() {
+            applyTheme("一般會員");
+            updateBirthdayAndCouponState("", null, 2);
 
             try {
                 await liff.init({ liffId: MY_LIFF_ID });
@@ -967,83 +981,31 @@
                     return;
                 }
                 const profile = await liff.getProfile();
-                setUserAvatar(profile.pictureUrl || "");
-                saveCachedMember({
-                    userId: profile.userId,
-                    name: profile.displayName,
-                    pictureUrl: profile.pictureUrl || ""
-                });
-                fetchMemberData(profile.userId, profile.displayName, profile.pictureUrl || "");
-            } catch (error) {
-                console.error("LIFF 初始化失敗", error);
+                currentUserId = profile.userId;
+                document.getElementById("user-name").innerText = profile.displayName || "The創會員";
+                setUserAvatar(profile.pictureUrl);
+                renderMemberQRCode(currentUserId);
+
+                const cached = loadCacheForUid(currentUserId);
+                if (cached) {
+                    applyMemberDataToUI(cached, true);
+                }
+                await syncFromGAS(currentUserId, profile.displayName || "");
+            } catch (err) {
+                console.error("LIFF 初始化失敗:", err);
+                const params = new URLSearchParams(window.location.search);
+                const testUid = params.get("uid");
+                if (testUid) {
+                    currentUserId = testUid;
+                    renderMemberQRCode(currentUserId);
+                    const cached = loadCacheForUid(currentUserId);
+                    if (cached) applyMemberDataToUI(cached, true);
+                    await syncFromGAS(currentUserId, params.get("name") || "");
+                }
             }
         }
 
-        function fetchMemberData(userId, displayName, pictureUrl) {
-            currentUserId = userId;
-            document.getElementById('user-name').innerText = displayName;
-            document.getElementById('user-id-short').innerText = userId.slice(-4);
-            renderMemberQRCode(userId);
-            if (pictureUrl) setUserAvatar(pictureUrl);
-
-            const syncDot = document.getElementById('sync-dot');
-            syncDot.classList.remove('hidden');
-
-            fetch(`${GAS_WEB_APP_URL}?action=getMemberAll&uid=${encodeURIComponent(userId)}&userId=${encodeURIComponent(userId)}&name=${encodeURIComponent(displayName)}&t=${Date.now()}`)
-                .then(res => res.json())
-                .then(data => {
-                    syncDot.classList.add('hidden');
-                    if (data.success) {
-                        const finalName = data.name || displayName;
-                        document.getElementById('user-name').innerText = finalName;
-                        if (data.pictureUrl) setUserAvatar(data.pictureUrl);
-                        renderMemberQRCode(userId);
-
-                        const parsedBal = parseBalance(data);
-                        const finalBal = parsedBal !== null ? parsedBal : 0;
-                        setBalanceDisplay(finalBal, false);
-
-                        if (typeof data.couponCount === "number") {
-                            currentCouponCount = data.couponCount;
-                            document.getElementById('coupon-count').innerText = currentCouponCount + " 張";
-                        }
-
-                        const finalLevel = data.level || "一般會員";
-                        const rawValidUntil =
-                            data.levelValidUntil ||
-                            data.validUntil ||
-                            data.expireDate ||
-                            data.maintainUntil ||
-                            "";
-                        const historyArr = data.history || [];
-                        const computedValidUntil = computeLevelValidUntil(rawValidUntil, historyArr);
-
-                        applyPageTheme(finalLevel);
-                        updateBirthdayAndCouponState(data.birthday || "", data.coupons || null);
-                        updateLevelExpiryChip(computedValidUntil);
-                        renderHistoryList(historyArr);
-
-                        saveCachedMember({
-                            userId: userId,
-                            name: finalName,
-                            pictureUrl: data.pictureUrl || pictureUrl || "",
-                            balance: finalBal,
-                            couponCount: currentCouponCount,
-                            level: finalLevel,
-                            levelValidUntil: currentLevelValidUntil,
-                            birthday: data.birthday || "",
-                            coupons: currentCouponsList,
-                            usedCouponIds: usedCouponIds,
-                            history: historyArr
-                        });
-                    }
-                })
-                .catch(() => {
-                    syncDot.classList.add('hidden');
-                });
-        }
-
-        initializeLiff();
+        initApp();
     </script>
 </body>
 </html>
