@@ -289,7 +289,7 @@
                 idBox: "hidden text-slate-700 border border-slate-900/10",
                 chipBox: "bg-slate-900/5 text-slate-700 border border-slate-900/10",
                 divider: "border-slate-900/10",
-                valueText: "text-[#3b2618]",
+                valueText: "text-slate-900",
                 badge: "bg-white/90 text-slate-800 border-white",
                 tabBar: "bg-white/85 border-white/80 text-slate-700",
                 tabActive: "bg-slate-900 text-white shadow-sm",
@@ -312,7 +312,7 @@
                 idBox: "hidden text-slate-800 border border-slate-500/25",
                 chipBox: "bg-slate-700/12 text-slate-800 border border-slate-500/25",
                 divider: "border-slate-700/15",
-                valueText: "text-[#3b2618]",
+                valueText: "text-slate-900",
                 badge: "bg-slate-100/95 text-slate-800 border-slate-300",
                 tabBar: "bg-white/85 border-white/80 text-slate-700",
                 tabActive: "bg-slate-800 text-white shadow-sm",
@@ -335,7 +335,7 @@
                 idBox: "hidden text-amber-950 border border-amber-900/15",
                 chipBox: "bg-amber-900/10 text-amber-950 border border-amber-900/15",
                 divider: "border-amber-950/15",
-                valueText: "text-[#3b2618]",
+                valueText: "text-amber-950",
                 badge: "bg-amber-100/95 text-amber-900 border-amber-300",
                 tabBar: "bg-[#fffaf0]/88 border-amber-200/80 text-amber-950",
                 tabActive: "bg-amber-900 text-amber-50 shadow-sm",
@@ -358,7 +358,7 @@
                 idBox: "hidden text-amber-200 border border-amber-400/30",
                 chipBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
                 divider: "border-white/15",
-                valueText: "text-[#3b2618]",
+                valueText: "text-amber-300",
                 badge: "bg-zinc-900/90 text-amber-300 border-amber-400/50",
                 tabBar: "bg-zinc-950/80 border-white/15 text-gray-200",
                 tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
@@ -399,22 +399,15 @@
             document.getElementById("keep-rule-modal").classList.add("hidden");
         }
 
-        // 同步中固定顯示 "-- 元"，同步完成後才顯示實際金額，且字色統一深咖啡色 #3b2618
         function setBalanceDisplay(val, isSyncing) {
             const el = document.getElementById("user-balance");
             if (!el) return;
-            el.style.color = "#3b2618";
-            if (isSyncing) {
-                el.innerText = "-- 元";
-                el.classList.add("opacity-60");
-                return;
-            }
             if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) {
                 el.innerText = "-- 元";
                 el.classList.add("opacity-60");
             } else {
                 el.innerText = `${Number(val)} 元`;
-                el.classList.remove("opacity-60");
+                el.classList.toggle("opacity-60", Boolean(isSyncing));
             }
         }
 
@@ -646,140 +639,158 @@
 
             const chip = document.getElementById("birthday-chip");
             const form = document.getElementById("birthday-form");
-            if (cleanBday && chip) {
-                chip.innerText = birthMonth ? `🎂 ${birthMonth}月壽星` : `🎂 生日 ${cleanBday}`;
-            } else if (chip) {
-                chip.innerText = "🎂 生日未設定";
-            }
-            if (form) {
-                form.classList.toggle("hidden", Boolean(cleanBday));
+            if (cleanBday && birthMonth) {
+                if (chip) chip.innerText = `🎂 ${birthMonth}月壽星`;
+                if (form) form.classList.add("hidden");
+            } else {
+                if (chip) chip.innerText = "🎂 生日未設定";
+                if (form) form.classList.remove("hidden");
             }
 
-            const bdayItem = list.find(item => isBirthdayCouponItem(item)) || null;
+            let usableCount = 0;
+
+            // 1. 入會禮（固定排最上方）
+            const joinContainer = document.getElementById("join-coupons-list");
+            if (joinContainer) {
+                joinContainer.innerHTML = "";
+                const joinItems = list.filter(c => isJoinCouponItem(c));
+                joinItems.forEach(item => {
+                    const badgeText = item.tagText || "入會禮";
+                    const { card, usable } = createDynamicCouponCard(
+                        item,
+                        badgeText,
+                        "border-l-emerald-500",
+                        "bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700"
+                    );
+                    if (usable) usableCount += 1;
+                    joinContainer.appendChild(card);
+                });
+            }
+
+            // 2. 生日專屬券
+            const bdayItem = list.find(c => isBirthdayCouponItem(c));
+            const cp01Id = (bdayItem && bdayItem.id) ? String(bdayItem.id) : "CP01";
             const cp01Card = document.getElementById("coupon-card-CP01");
-            const cp01MonthBadge = document.getElementById("cp01-month-badge");
-            const cp01TopDesc = document.getElementById("cp01-top-desc");
-            const cp01Title = document.getElementById("cp01-title");
-            const cp01ValidText = document.getElementById("cp01-valid-text");
             const cp01Btn = document.getElementById("coupon-btn-CP01");
+            const cp01Title = document.getElementById("cp01-title");
+            const cp01Desc = document.getElementById("cp01-top-desc");
+            const cp01MonthBadge = document.getElementById("cp01-month-badge");
+            const cp01ValidText = document.getElementById("cp01-valid-text");
 
-            const cp01Used = Boolean(usedCouponIds["CP01"] || (bdayItem && bdayItem.used));
-            const cp01Usable = isCouponUsable(bdayItem, isBirthMonthNow);
-
-            if (cp01MonthBadge) {
-                cp01MonthBadge.innerText = birthMonth ? `限 ${birthMonth} 月` : "限生日當月";
-            }
-            if (cp01TopDesc) {
-                cp01TopDesc.innerText = (bdayItem && bdayItem.desc) ? bdayItem.desc : "";
-            }
-            if (cp01Title) {
-                cp01Title.innerText = (bdayItem && bdayItem.title)
-                    ? bdayItem.title
-                    : (birthMonth ? `${birthMonth}月壽星獨享 85 折優惠券` : "壽星獨享 85 折優惠券");
-            }
+            const titleText = (bdayItem && bdayItem.title) ? String(bdayItem.title) : "壽星獨享 85 折優惠券";
+            if (cp01Title) cp01Title.innerText = titleText;
+            if (cp01Desc) cp01Desc.innerText = (bdayItem && bdayItem.desc) ? String(bdayItem.desc) : "";
+            if (cp01MonthBadge) cp01MonthBadge.innerText = birthMonth ? `限 ${birthMonth} 月` : "限生日當月";
             if (cp01ValidText) {
                 cp01ValidText.innerText = (bdayItem && bdayItem.validText)
-                    ? bdayItem.validText
+                    ? String(bdayItem.validText)
                     : (birthMonth ? `有效期間：限 ${birthMonth} 月生日當月使用` : "請先設定生日，限生日當月使用");
             }
 
+            const cp01Used = Boolean((bdayItem && bdayItem.used) || usedCouponIds["CP01"] || usedCouponIds[cp01Id]);
+            const cp01Usable = bdayItem
+                ? (!cp01Used && bdayItem.usable !== false)
+                : (Boolean(cleanBday) && isBirthMonthNow && !cp01Used);
+
+            if (cp01Usable) usableCount += 1;
+
             if (cp01Btn) {
+                cp01Btn.onclick = () => openRedeemModal(cp01Id, titleText);
                 if (cp01Used) {
                     cp01Btn.innerText = "已核銷";
                     cp01Btn.disabled = true;
                     cp01Btn.className = "bg-slate-400 text-white text-xs px-3.5 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
                 } else if (!cp01Usable) {
-                    cp01Btn.innerText = (bdayItem && bdayItem.reason)
-                        ? bdayItem.reason
-                        : (!birthMonth ? "未設生日" : `限${birthMonth}月使用`);
+                    cp01Btn.innerText = (bdayItem && bdayItem.reason) ? bdayItem.reason : (!cleanBday ? "未設定生日" : "非生日當月");
                     cp01Btn.disabled = true;
                     cp01Btn.className = "bg-slate-400 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
                 } else {
                     cp01Btn.innerText = "使用";
                     cp01Btn.disabled = false;
                     cp01Btn.className = "bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0";
-                    const targetId = (bdayItem && bdayItem.id) ? bdayItem.id : "CP01";
-                    const targetTitle = cp01Title ? cp01Title.innerText : "壽星獨享 85 折優惠券";
-                    cp01Btn.onclick = () => openRedeemModal(targetId, targetTitle);
                 }
             }
-
             if (cp01Card) {
                 cp01Card.classList.toggle("opacity-60", !cp01Usable);
             }
 
-            const joinContainer = document.getElementById("join-coupons-list");
+            // 3. 其他專屬發放票券（排除入會禮、生日券與已移除的滿額折價 CP02）
             const extraContainer = document.getElementById("extra-coupons-list");
-            if (joinContainer) joinContainer.innerHTML = "";
-            if (extraContainer) extraContainer.innerHTML = "";
-
-            let usableCount = cp01Usable ? 1 : 0;
-
-            list.forEach(item => {
-                if (!item || !item.id || isBirthdayCouponItem(item)) return;
-                if (isJoinCouponItem(item)) {
-                    if (joinContainer) {
-                        const built = createDynamicCouponCard(
-                            item,
-                            item.tagText || "入會禮",
-                            "border-l-emerald-500",
-                            "bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700"
-                        );
-                        joinContainer.appendChild(built.card);
-                        if (built.usable) usableCount += 1;
-                    }
-                } else {
-                    if (extraContainer) {
-                        const built = createDynamicCouponCard(
-                            item,
-                            item.tagText || "專屬發放",
-                            "border-l-violet-500",
-                            "bg-gradient-to-b from-violet-500 to-violet-600 hover:from-violet-600 hover:to-violet-700"
-                        );
-                        extraContainer.appendChild(built.card);
-                        if (built.usable) usableCount += 1;
-                    }
-                }
-            });
+            if (extraContainer) {
+                extraContainer.innerHTML = "";
+                const extras = list.filter(c => c && c.id !== "CP02" && !isJoinCouponItem(c) && !isBirthdayCouponItem(c));
+                extras.forEach(item => {
+                    const cid = String(item.id || "").trim();
+                    if (!cid) return;
+                    const badgeText = item.tagText || "專屬發放";
+                    const { card, usable } = createDynamicCouponCard(
+                        item,
+                        badgeText,
+                        "border-l-purple-600",
+                        "bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800"
+                    );
+                    if (usable) usableCount += 1;
+                    extraContainer.appendChild(card);
+                });
+            }
 
             setCouponCountDisplay(usableCount);
         }
 
-        function applyTheme(level) {
-            const lv = PAGE_THEMES[level] ? level : "一般會員";
+        function renderHistory(historyList) {
+            const box = document.getElementById("history-list");
+            if (!box) return;
+
+            if (!Array.isArray(historyList) || historyList.length === 0) {
+                box.innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>`;
+                return;
+            }
+
+            box.innerHTML = historyList.map(item => {
+                const rawDelta = item.delta !== undefined ? item.delta : (item.amount !== undefined ? item.amount : 0);
+                const deltaNum = Number(rawDelta);
+                const safeDelta = Number.isFinite(deltaNum) ? deltaNum : 0;
+
+                const rawBal = item.balanceAfter !== undefined
+                    ? item.balanceAfter
+                    : (item.balance_after !== undefined ? item.balance_after : item.balance);
+                const hasBal = rawBal !== null && rawBal !== undefined && rawBal !== "" && Number.isFinite(Number(rawBal));
+                const balText = hasBal ? `${Number(rawBal)} 元` : "-- 元";
+
+                const isVoid = String(item.status || "").trim() === "已作廢" || String(item.status || "").trim() === "作廢";
+                const signPrefix = safeDelta > 0 ? "+" : "";
+                const deltaColor = isVoid
+                    ? "text-slate-400 line-through"
+                    : (safeDelta >= 0 ? "text-emerald-600" : "text-rose-600");
+                const remarkText = String(item.remark || item.note || "交易異動").trim();
+                const timeText = String(item.time || "").trim();
+
+                return `
+                    <div class="py-3 px-2.5 flex items-center justify-between gap-3 ${isVoid ? "opacity-55" : ""}">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate ${isVoid ? "line-through" : ""}">${remarkText}${isVoid ? "（已作廢）" : ""}</p>
+                            <p class="text-[11px] opacity-65 mt-0.5">${timeText}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-sm font-black ${deltaColor}">${signPrefix}${safeDelta} 元</p>
+                            <p class="text-[11px] opacity-65 mt-0.5">餘額 ${balText}</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function applyTheme(levelName) {
+            const lv = PAGE_THEMES[levelName] ? levelName : "一般會員";
             currentLevel = lv;
             const t = PAGE_THEMES[lv];
 
             const bgLayer = document.getElementById("bg-layer");
             if (bgLayer) {
                 bgLayer.style.backgroundColor = t.bgFallbackColor;
-                if (t.bgImage && t.bgImage !== lastAppliedBgImage) {
-                    const imgUrlMatch = t.bgImage.match(/url\(['"]?(.*?)['"]?\)/i);
-                    const srcUrl = imgUrlMatch ? imgUrlMatch[1] : "";
-                    if (srcUrl) {
-                        const probe = new Image();
-                        probe.onload = () => {
-                            bgLayer.style.backgroundImage = t.bgImage;
-                            lastAppliedBgImage = t.bgImage;
-                        };
-                        probe.onerror = () => {
-                            bgLayer.style.backgroundImage = "none";
-                        };
-                        probe.src = srcUrl;
-                    }
-                } else if (!t.bgImage) {
-                    bgLayer.style.backgroundImage = "none";
-                }
-            }
-
-            const softBlend = document.getElementById("bg-soft-blend");
-            if (softBlend) {
-                if (lv === "皇家會員") {
-                    softBlend.style.background = "linear-gradient(180deg, rgba(9,9,11,0.52) 0%, rgba(24,24,27,0.68) 100%)";
-                } else if (lv === "黃金會員") {
-                    softBlend.style.background = "linear-gradient(180deg, rgba(255,251,235,0.45) 0%, rgba(254,243,199,0.56) 100%)";
-                } else {
-                    softBlend.style.background = "linear-gradient(180deg, rgba(248,250,252,0.52) 0%, rgba(241,245,249,0.65) 100%)";
+                if (t.bgImage !== lastAppliedBgImage) {
+                    lastAppliedBgImage = t.bgImage;
+                    bgLayer.style.backgroundImage = t.bgImage;
                 }
             }
 
@@ -798,17 +809,8 @@
             const luster = document.getElementById("card-luster");
             if (luster) luster.style.background = t.luster;
 
-            const sub = document.getElementById("card-sub");
-            if (sub) sub.innerText = t.subTitle;
-
-            const idBox = document.getElementById("card-id-box");
-            if (idBox) idBox.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
-
-            const bdayChip = document.getElementById("birthday-chip");
-            if (bdayChip) bdayChip.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap ${t.chipBox}`;
-
-            const expChip = document.getElementById("level-expiry-chip");
-            if (expChip) expChip.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer active:scale-[0.98] transition ${t.chipBox}`;
+            const cardSub = document.getElementById("card-sub");
+            if (cardSub) cardSub.innerText = t.subTitle;
 
             const perkBox = document.getElementById("tier-perk-box");
             if (perkBox) perkBox.className = `mb-3.5 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition ${t.perkBox}`;
@@ -825,30 +827,26 @@
                 discountTag.className = `text-xs font-black px-2.5 py-1 rounded-xl shrink-0 ${t.discountBadge}`;
             }
 
+            const idBox = document.getElementById("card-id-box");
+            if (idBox) idBox.className = `hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${t.idBox}`;
+
+            const bdayChip = document.getElementById("birthday-chip");
+            if (bdayChip) bdayChip.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap ${t.chipBox}`;
+
+            const expiryChip = document.getElementById("level-expiry-chip");
+            if (expiryChip) expiryChip.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide whitespace-nowrap cursor-pointer active:scale-[0.98] transition ${t.chipBox}`;
+
             const divider = document.getElementById("card-divider");
             if (divider) divider.className = `grid grid-cols-2 gap-4 pt-3.5 border-t ${t.divider}`;
 
             const balEl = document.getElementById("user-balance");
-            if (balEl) {
-                balEl.className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
-                balEl.style.color = "#3b2618";
-            }
+            if (balEl) balEl.className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
 
-            const cCountEl = document.getElementById("coupon-count");
-            if (cCountEl) {
-                cCountEl.className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
-                cCountEl.style.color = "#3b2618";
-            }
+            const countEl = document.getElementById("coupon-count");
+            if (countEl) countEl.className = `text-xl font-black tracking-tight mt-0.5 ${t.valueText}`;
 
             const tabBar = document.getElementById("tab-switcher");
             if (tabBar) tabBar.className = `flex p-1 rounded-2xl text-sm font-semibold backdrop-blur-xl border shadow-sm ${t.tabBar}`;
-
-            ["coupons", "history"].forEach(key => {
-                const btn = document.getElementById(`btn-${key}`);
-                if (!btn) return;
-                const active = key === currentTab;
-                btn.className = `flex-1 py-2.5 rounded-xl transition ${active ? t.tabActive : t.tabInactive}`;
-            });
 
             const secCoupons = document.getElementById("section-title-coupons");
             if (secCoupons) secCoupons.className = `text-xs font-semibold tracking-wider px-1 ${t.sectionTitle}`;
@@ -859,109 +857,89 @@
             const histList = document.getElementById("history-list");
             if (histList) histList.className = `rounded-2xl shadow-sm divide-y p-2 backdrop-blur-xl border ${t.cardItem}`;
 
-            updateBirthdayAndCouponState(currentBirthday, currentCouponsList);
+            updateTabStyles();
         }
 
-        function switchTab(tab) {
-            currentTab = tab;
-            document.getElementById("tab-coupons").classList.toggle("hidden", tab !== "coupons");
-            document.getElementById("tab-history").classList.toggle("hidden", tab !== "history");
-            applyTheme(currentLevel);
-        }
+        function updateTabStyles() {
+            const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
+            const btnC = document.getElementById("btn-coupons");
+            const btnH = document.getElementById("btn-history");
+            const tabC = document.getElementById("tab-coupons");
+            const tabH = document.getElementById("tab-history");
 
-        function renderHistory(historyList) {
-            const container = document.getElementById("history-list");
-            if (!container) return;
-            if (!Array.isArray(historyList) || historyList.length === 0) {
-                container.innerHTML = `<div class="py-4 px-2 text-center text-xs opacity-70">尚無消費或儲值紀錄</div>`;
-                return;
+            if (currentTab === "coupons") {
+                if (btnC) btnC.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                if (btnH) btnH.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
+                if (tabC) tabC.classList.remove("hidden");
+                if (tabH) tabH.classList.add("hidden");
+            } else {
+                if (btnH) btnH.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                if (btnC) btnC.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
+                if (tabH) tabH.classList.remove("hidden");
+                if (tabC) tabC.classList.add("hidden");
             }
-            container.innerHTML = historyList.map(item => {
-                const isVoid = String(item.status || "").trim() === "已作廢" || String(item.status || "").trim() === "作廢";
-                const delta = Number(item.delta || 0);
-                const sign = delta > 0 ? "+" : "";
-                const balText = (item.balanceAfter !== null && item.balanceAfter !== undefined && item.balanceAfter !== "")
-                    ? `餘額 $${Number(item.balanceAfter)}`
-                    : "";
-                return `
-                    <div class="py-3 px-2.5 flex items-center justify-between gap-2 ${isVoid ? "opacity-50 line-through" : ""}">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold truncate">${item.remark || "會員異動"}</p>
-                            <p class="text-[11px] opacity-65 mt-0.5">${item.time || ""}${item.levelAfter ? ` · ${item.levelAfter}` : ""}</p>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-xs font-black ${delta >= 0 ? "text-emerald-700" : "text-rose-700"}">${sign}${delta} 元</p>
-                            ${balText ? `<p class="text-[10px] opacity-65 mt-0.5">${balText}</p>` : ""}
-                        </div>
-                    </div>
-                `;
-            }).join("");
         }
 
-        function renderMemberData(data, isSyncing) {
-            if (!data) return;
+        function switchTab(tabName) {
+            currentTab = tabName === "history" ? "history" : "coupons";
+            updateTabStyles();
+        }
+
+        function applyMemberData(data, isSyncing) {
+            if (!data || !data.success) return;
+
             if (data.name) {
                 currentUserName = String(data.name).trim();
                 const nameEl = document.getElementById("user-name");
                 if (nameEl) nameEl.innerText = currentUserName;
             }
-            if (data.pictureUrl) {
-                setUserAvatar(data.pictureUrl);
-            }
-            const lv = data.level || "一般會員";
-            applyTheme(lv);
 
-            // 同步中顯示 "-- 元"，同步完成才顯示實際儲值金額
-            setBalanceDisplay(isSyncing ? null : data.balance, Boolean(isSyncing));
+            applyTheme(data.level || "一般會員");
 
-            const validFormatted = computeLevelValidUntil(data.validUntil, data.history);
+            const balVal = data.diyBalance !== undefined ? data.diyBalance : data.balance;
+            setBalanceDisplay(balVal, isSyncing);
+
+            const validFormatted = computeLevelValidUntil(data.levelValidUntil, data.history);
             updateLevelExpiryChip(validFormatted);
 
-            updateBirthdayAndCouponState(data.birthday, data.coupons);
-            renderHistory(data.history);
+            updateBirthdayAndCouponState(data.birthday || "", data.coupons);
+            renderHistory(data.history || []);
         }
 
-        function saveCache(uid, payload) {
-            if (!uid || !payload) return;
+        function readCache(uid) {
             try {
-                localStorage.setItem(`${CACHE_KEY}_${uid}`, JSON.stringify(payload));
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.uid === uid && parsed.data) return parsed.data;
+            } catch (e) {}
+            return null;
+        }
+
+        function writeCache(uid, data) {
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({ uid, data, ts: Date.now() }));
             } catch (e) {}
         }
 
-        function loadCache(uid) {
-            if (!uid) return null;
-            try {
-                const raw = localStorage.getItem(`${CACHE_KEY}_${uid}`);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function fetchMemberFromServer(uid, displayName) {
+        async function fetchMemberAll(uid, displayName) {
             if (!uid) return;
             setSyncing(true);
-            setBalanceDisplay(null, true);
             try {
-                const url = `${GAS_WEB_APP_URL}?action=getMemberAll&uid=${encodeURIComponent(uid)}&name=${encodeURIComponent(displayName || currentUserName || "")}&t=${Date.now()}`;
-                const res = await fetch(url, { cache: "no-store" });
+                const params = new URLSearchParams({
+                    action: "getMemberAll",
+                    uid: uid,
+                    name: displayName || currentUserName || "",
+                    t: String(Date.now())
+                });
+                const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, { cache: "no-store" });
                 const data = await res.json();
                 if (data && data.success) {
-                    const merged = Object.assign({}, loadCache(uid) || {}, data, {
-                        name: data.name || displayName || currentUserName || "The創會員"
-                    });
-                    saveCache(uid, merged);
-                    renderMemberData(merged, false);
-                } else {
-                    setBalanceDisplay(0, false);
+                    writeCache(uid, data);
+                    applyMemberData(data, false);
                 }
             } catch (err) {
-                const cached = loadCache(uid);
-                if (cached) {
-                    renderMemberData(cached, false);
-                } else {
-                    setBalanceDisplay(0, false);
-                }
+                console.error("fetchMemberAll error:", err);
             } finally {
                 setSyncing(false);
             }
@@ -970,31 +948,34 @@
         async function saveBirthday() {
             const input = document.getElementById("birthday-input");
             const val = input ? String(input.value || "").trim() : "";
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-                alert("請選擇完整的生日日期");
+            if (!val) {
+                alert("請先選擇生日日期");
                 return;
             }
             if (!currentUserId) {
-                alert("尚未取得會員帳號，請稍後再試");
+                alert("尚未取得會員身分");
                 return;
             }
+
+            setSyncing(true);
             try {
-                const url = `${GAS_WEB_APP_URL}?action=updateBirthday&uid=${encodeURIComponent(currentUserId)}&birthday=${encodeURIComponent(val)}&t=${Date.now()}`;
-                const res = await fetch(url, { cache: "no-store" });
+                const params = new URLSearchParams({
+                    action: "updateBirthday",
+                    uid: currentUserId,
+                    birthday: val,
+                    t: String(Date.now())
+                });
+                const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, { cache: "no-store" });
                 const data = await res.json();
-                if (data && data.success) {
-                    const updated = Object.assign({}, loadCache(currentUserId) || {}, {
-                        birthday: data.birthday || val,
-                        coupons: data.coupons || currentCouponsList,
-                        couponCount: data.couponCount
-                    });
-                    saveCache(currentUserId, updated);
-                    renderMemberData(updated, false);
-                } else {
-                    alert(data.message || "生日設定失敗");
+                if (!data.success) {
+                    alert(data.message || "設定生日失敗");
+                    return;
                 }
+                await fetchMemberAll(currentUserId, currentUserName);
             } catch (err) {
-                alert("連線失敗，請稍後再試");
+                alert("網路連線異常，請稍後再試");
+            } finally {
+                setSyncing(false);
             }
         }
 
@@ -1015,74 +996,57 @@
                 closeRedeemModal();
                 return;
             }
-            const cid = selectedCoupon.id;
-            const ctitle = selectedCoupon.title;
+            const { id, title } = selectedCoupon;
             closeRedeemModal();
-
-            usedCouponIds[cid] = true;
-            if (cid === "CP01" || cid === "BDAY_GIFT") {
-                usedCouponIds["CP01"] = true;
-            }
-            updateBirthdayAndCouponState(currentBirthday, currentCouponsList);
+            setSyncing(true);
 
             try {
-                const url = `${GAS_WEB_APP_URL}?action=redeemCoupon&uid=${encodeURIComponent(currentUserId)}&couponId=${encodeURIComponent(cid)}&title=${encodeURIComponent(ctitle || "")}&t=${Date.now()}`;
-                await fetch(url, { cache: "no-store" });
-                await fetchMemberFromServer(currentUserId, currentUserName);
-            } catch (e) {}
+                const params = new URLSearchParams({
+                    action: "redeemCoupon",
+                    uid: currentUserId,
+                    couponId: id,
+                    couponTitle: title,
+                    t: String(Date.now())
+                });
+                const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, { cache: "no-store" });
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message || "核銷失敗");
+                    return;
+                }
+                usedCouponIds[id] = true;
+                await fetchMemberAll(currentUserId, currentUserName);
+            } catch (err) {
+                alert("核銷時發生網路錯誤，請稍後再試");
+            } finally {
+                setSyncing(false);
+            }
         }
 
         (async function initApp() {
             applyTheme("一般會員");
-            setBalanceDisplay(null, true);
-            switchTab("coupons");
-
-            const urlParams = new URLSearchParams(window.location.search);
-            let uid = String(urlParams.get("uid") || urlParams.get("userId") || "").trim();
-            let pictureUrl = "";
-            let displayName = "";
-
-            if (window.liff && MY_LIFF_ID) {
-                try {
-                    await liff.init({ liffId: MY_LIFF_ID });
-                    if (!liff.isLoggedIn() && !uid) {
-                        liff.login();
-                        return;
-                    }
-                    if (liff.isLoggedIn()) {
-                        const profile = await liff.getProfile();
-                        uid = uid || profile.userId || "";
-                        displayName = profile.displayName || "";
-                        pictureUrl = profile.pictureUrl || "";
-                    }
-                } catch (e) {}
-            }
-
-            if (!uid) {
-                try {
-                    uid = String(sessionStorage.getItem("thechuang_uid") || "").trim();
-                } catch (e) {}
-            }
-
-            if (uid) {
-                currentUserId = uid;
-                try { sessionStorage.setItem("thechuang_uid", uid); } catch (e) {}
-                const shortEl = document.getElementById("user-id-short");
-                if (shortEl) shortEl.innerText = uid.slice(-6);
-                renderMemberQRCode(uid);
-                if (pictureUrl) setUserAvatar(pictureUrl);
-                if (displayName) {
-                    currentUserName = displayName;
-                    const nameEl = document.getElementById("user-name");
-                    if (nameEl) nameEl.innerText = displayName;
+            try {
+                await liff.init({ liffId: MY_LIFF_ID });
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                    return;
                 }
-                const cached = loadCache(uid);
-                if (cached) {
-                    renderMemberData(cached, true);
-                }
-                await fetchMemberFromServer(uid, displayName);
-            } else {
-                setBalanceDisplay(0, false);
+                const profile = await liff.getProfile();
+                currentUserId = profile.userId;
+                currentUserName = profile.displayName || "The創會員";
+                setUserAvatar(profile.pictureUrl);
+                renderMemberQRCode(currentUserId);
+
+                const nameEl = document.getElementById("user-name");
+                if (nameEl) nameEl.innerText = currentUserName;
+
+                const cached = readCache(currentUserId);
+                if (cached) applyMemberData(cached, true);
+                await fetchMemberAll(currentUserId, currentUserName);
+            } catch (err) {
+                console.error("LIFF init error:", err);
+                const nameEl = document.getElementById("user-name");
+                if (nameEl) nameEl.innerText = "請於 LINE 內開啟";
             }
         })();
     </script>
