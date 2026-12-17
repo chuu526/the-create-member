@@ -271,7 +271,7 @@
     <script>
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw34bhpUh__cAb2liixfNKW15-mBUM45M74WxvzYMWesFZHEYtn__Rh1ux3q3JBbKUv/exec";
         const MY_LIFF_ID = "2011836192-UdXeALfd";
-        const CACHE_KEY = "thechuang_diy_member_cache_v25";
+        const CACHE_KEY = "thechuang_diy_member_cache_v26";
 
         const COLOR_STYLES = {
             purple: {
@@ -361,6 +361,36 @@
                 }
             }
             return COLOR_STYLES[fallbackKey] ? fallbackKey : "purple";
+        }
+
+        function getCouponRawColor(item) {
+            if (!item) return "";
+            return item.color || item.bgColor || item.cardColor || item.theme || item.colorCode || item.hex || "";
+        }
+
+        function getCouponVisuals(item, defaultColorKey) {
+            const raw = String(getCouponRawColor(item) || "").trim();
+            if (/^#[0-9a-fA-F]{3,8}$/.test(raw) || /^rgb/i.test(raw)) {
+                return {
+                    borderStyle: `border-left-color: ${raw};`,
+                    pillStyle: `background-color: ${raw}22; color: ${raw};`,
+                    btnStyle: `background: ${raw}; color: #ffffff;`,
+                    borderClass: "",
+                    pillClass: "",
+                    btnClass: ""
+                };
+            }
+
+            const colorKey = resolveCouponColor(raw, defaultColorKey);
+            const cStyle = COLOR_STYLES[colorKey] || COLOR_STYLES[defaultColorKey] || COLOR_STYLES.purple;
+            return {
+                borderStyle: "",
+                pillStyle: "",
+                btnStyle: "",
+                borderClass: cStyle.border,
+                pillClass: cStyle.pill,
+                btnClass: cStyle.btn
+            };
         }
 
         const PAGE_THEMES = {
@@ -469,6 +499,7 @@
         let usedCouponIds = {};
         let selectedCoupon = null;
         let lastAppliedBgImage = "";
+        let activeFetchPromise = null;
 
         function setSyncing(isSyncing) {
             const dot = document.getElementById("sync-dot");
@@ -654,19 +685,19 @@
             const title = String(item.title || cid);
             const topDesc = String(item.desc || "");
             const bottomValidText = String(item.validText || "有效期限依券面說明");
-            const colorKey = resolveCouponColor(item.color, defaultColorKey);
-            const cStyle = COLOR_STYLES[colorKey] || COLOR_STYLES[defaultColorKey] || COLOR_STYLES.purple;
+            const visuals = getCouponVisuals(item, defaultColorKey);
             const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
 
             const card = document.createElement("div");
             card.id = `coupon-card-${cid}`;
-            card.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${cStyle.border} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!usable ? "opacity-60" : ""} ${t.cardItem}`;
+            card.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${visuals.borderClass} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!usable ? "opacity-60" : ""} ${t.cardItem}`;
+            if (visuals.borderStyle) card.style.cssText += visuals.borderStyle;
 
             const left = document.createElement("div");
             left.className = "pr-2";
             left.innerHTML = `
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] ${cStyle.pill} px-2 py-0.5 rounded-full font-bold tracking-wide">${badgeText}</span>
+                    <span class="text-[10px] ${visuals.pillClass} px-2 py-0.5 rounded-full font-bold tracking-wide" style="${visuals.pillStyle}">${badgeText}</span>
                     ${topDesc ? `<span class="text-xs opacity-80">${topDesc}</span>` : ""}
                 </div>
                 <h4 class="font-bold text-sm mt-1.5 tracking-tight">${title}</h4>
@@ -686,7 +717,8 @@
                 btn.className = "bg-slate-400 text-white text-xs px-3 py-2 rounded-xl font-medium cursor-not-allowed shrink-0";
             } else {
                 btn.innerText = "使用";
-                btn.className = `${cStyle.btn} text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0`;
+                btn.className = `${visuals.btnClass} text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0`;
+                if (visuals.btnStyle) btn.style.cssText += visuals.btnStyle;
                 btn.onclick = () => openRedeemModal(cid, title);
             }
 
@@ -732,7 +764,6 @@
 
             let usableCount = 0;
 
-            // 1. 入會禮（固定排最上方）
             const joinContainer = document.getElementById("join-coupons-list");
             if (joinContainer) {
                 joinContainer.innerHTML = "";
@@ -745,7 +776,6 @@
                 });
             }
 
-            // 2. 生日專屬券
             const bdayItem = list.find(c => isBirthdayCouponItem(c));
             const cp01Id = (bdayItem && bdayItem.id) ? String(bdayItem.id) : "CP01";
             const cp01Card = document.getElementById("coupon-card-CP01");
@@ -757,15 +787,15 @@
             const cp01ValidText = document.getElementById("cp01-valid-text");
 
             const titleText = (bdayItem && bdayItem.title) ? String(bdayItem.title) : "壽星獨享 85 折優惠券";
-            const bdayColorKey = resolveCouponColor(bdayItem && bdayItem.color, "amber");
-            const bdayStyle = COLOR_STYLES[bdayColorKey] || COLOR_STYLES.amber;
+            const bdayVisuals = getCouponVisuals(bdayItem, "amber");
             const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
 
             if (cp01Title) cp01Title.innerText = titleText;
             if (cp01Desc) cp01Desc.innerText = (bdayItem && bdayItem.desc) ? String(bdayItem.desc) : "";
             if (cp01TagBadge) {
                 cp01TagBadge.innerText = (bdayItem && bdayItem.tagText) ? String(bdayItem.tagText) : "生日專屬";
-                cp01TagBadge.className = `text-[10px] ${bdayStyle.pill} px-2 py-0.5 rounded-full font-bold tracking-wide`;
+                cp01TagBadge.className = `text-[10px] ${bdayVisuals.pillClass} px-2 py-0.5 rounded-full font-bold tracking-wide`;
+                cp01TagBadge.style.cssText = bdayVisuals.pillStyle;
             }
             if (cp01MonthBadge) cp01MonthBadge.innerText = birthMonth ? `限 ${birthMonth} 月` : "限生日當月";
             if (cp01ValidText) {
@@ -782,10 +812,12 @@
             if (cp01Usable) usableCount += 1;
 
             if (cp01Card) {
-                cp01Card.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${bdayStyle.border} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!cp01Usable ? "opacity-60" : ""} ${t.cardItem}`;
+                cp01Card.className = `coupon-item rounded-2xl shadow-sm border border-l-4 ${bdayVisuals.borderClass} p-4 flex justify-between items-center backdrop-blur-xl transition-opacity ${!cp01Usable ? "opacity-60" : ""} ${t.cardItem}`;
+                cp01Card.style.cssText = bdayVisuals.borderStyle;
             }
 
             if (cp01Btn) {
+                cp01Btn.style.cssText = "";
                 cp01Btn.onclick = () => openRedeemModal(cp01Id, titleText);
                 if (cp01Used) {
                     cp01Btn.innerText = "已核銷";
@@ -798,11 +830,11 @@
                 } else {
                     cp01Btn.innerText = "使用";
                     cp01Btn.disabled = false;
-                    cp01Btn.className = `${bdayStyle.btn} text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0`;
+                    cp01Btn.className = `${bdayVisuals.btnClass} text-white text-xs px-3.5 py-2 rounded-xl font-semibold shadow-sm shrink-0`;
+                    if (bdayVisuals.btnStyle) cp01Btn.style.cssText += bdayVisuals.btnStyle;
                 }
             }
 
-            // 3. 其他專屬發放票券（排除入會禮、生日券與已移除的滿額折價 CP02）
             const extraContainer = document.getElementById("extra-coupons-list");
             if (extraContainer) {
                 extraContainer.innerHTML = "";
@@ -1007,26 +1039,34 @@
 
         async function fetchMemberAll(uid, displayName) {
             if (!uid) return;
+            if (activeFetchPromise) return activeFetchPromise;
+
             setSyncing(true);
             setBalanceDisplay(null, true);
-            try {
-                const params = new URLSearchParams({
-                    action: "getMemberAll",
-                    uid: uid,
-                    name: displayName || currentUserName || "",
-                    t: String(Date.now())
-                });
-                const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, { cache: "no-store" });
-                const data = await res.json();
-                if (data && data.success) {
-                    writeCache(uid, data);
-                    applyMemberData(data, false);
+
+            activeFetchPromise = (async () => {
+                try {
+                    const params = new URLSearchParams({
+                        action: "getMemberAll",
+                        uid: uid,
+                        name: displayName || currentUserName || "",
+                        t: String(Date.now())
+                    });
+                    const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, { cache: "no-store" });
+                    const data = await res.json();
+                    if (data && data.success) {
+                        writeCache(uid, data);
+                        applyMemberData(data, false);
+                    }
+                } catch (err) {
+                    console.error("fetchMemberAll error:", err);
+                } finally {
+                    setSyncing(false);
+                    activeFetchPromise = null;
                 }
-            } catch (err) {
-                console.error("fetchMemberAll error:", err);
-            } finally {
-                setSyncing(false);
-            }
+            })();
+
+            return activeFetchPromise;
         }
 
         async function saveBirthday() {
@@ -1112,6 +1152,22 @@
         (async function initApp() {
             applyTheme("一般會員");
             setBalanceDisplay(null, true);
+
+            let cachedUid = "";
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.uid) {
+                        cachedUid = String(parsed.uid);
+                        currentUserId = cachedUid;
+                        renderMemberQRCode(cachedUid);
+                        if (parsed.data) applyMemberData(parsed.data, true);
+                        fetchMemberAll(cachedUid, "");
+                    }
+                }
+            } catch (e) {}
+
             try {
                 await liff.init({ liffId: MY_LIFF_ID });
                 if (!liff.isLoggedIn()) {
@@ -1127,9 +1183,11 @@
                 const nameEl = document.getElementById("user-name");
                 if (nameEl) nameEl.innerText = currentUserName;
 
-                const cached = readCache(currentUserId);
-                if (cached) applyMemberData(cached, true);
-                await fetchMemberAll(currentUserId, currentUserName);
+                if (currentUserId !== cachedUid) {
+                    await fetchMemberAll(currentUserId, currentUserName);
+                } else if (activeFetchPromise) {
+                    await activeFetchPromise;
+                }
             } catch (err) {
                 console.error("LIFF init error:", err);
                 const nameEl = document.getElementById("user-name");
