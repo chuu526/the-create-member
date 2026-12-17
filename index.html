@@ -58,38 +58,54 @@
             z-index: 1;
         }
 
-        /* 僅針對黃金會員：強化下方分頁列、優惠券卡片與消費紀錄可讀性 */
+        /* 僅針對黃金會員：半透暖金渲染玻璃質感（不死白、保留背景層次與高對比文字） */
         body.gold-member-view #tab-switcher {
-            background: #fffdf9 !important;
-            border: 1.5px solid #e2c48d !important;
-            box-shadow: 0 4px 12px rgba(120, 82, 20, 0.1) !important;
+            background: linear-gradient(135deg, rgba(255, 250, 235, 0.68) 0%, rgba(254, 235, 190, 0.52) 100%) !important;
+            backdrop-filter: blur(16px) saturate(135%) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.65) !important;
+            box-shadow:
+                0 10px 24px -10px rgba(120, 78, 15, 0.22),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.78) !important;
         }
         body.gold-member-view #tab-switcher button {
-            color: #6f3b14 !important;
+            color: #4a2b0d !important;
         }
         body.gold-member-view #tab-switcher button.gold-tab-active {
-            background: #6f3b14 !important;
-            color: #fffdf9 !important;
+            background: linear-gradient(135deg, #7c3f12 0%, #592b09 100%) !important;
+            color: #fff8e7 !important;
             font-weight: 700 !important;
+            box-shadow: 0 4px 12px rgba(89, 43, 9, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
         }
         body.gold-member-view #tab-coupons .coupon-item {
-            background: #fffdf9 !important;
-            border-color: #e2c48d !important;
-            color: #4a2e14 !important;
+            background: linear-gradient(145deg, rgba(255, 251, 238, 0.74) 0%, rgba(253, 233, 184, 0.54) 55%, rgba(245, 208, 128, 0.46) 100%) !important;
+            backdrop-filter: blur(16px) saturate(135%) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+            border-color: rgba(255, 255, 255, 0.68) !important;
+            color: #3f240a !important;
             opacity: 1 !important;
-            box-shadow: 0 4px 14px rgba(120, 82, 20, 0.1) !important;
+            box-shadow:
+                0 12px 28px -12px rgba(120, 78, 15, 0.22),
+                inset 0 1.5px 0 0 rgba(255, 255, 255, 0.82) !important;
         }
         body.gold-member-view #tab-coupons .coupon-item.opacity-60 {
             opacity: 0.68 !important;
         }
         body.gold-member-view #history-list {
-            background: #fffdf9 !important;
-            border: 1.5px solid #e2c48d !important;
-            color: #4a2e14 !important;
-            box-shadow: 0 4px 14px rgba(120, 82, 20, 0.1) !important;
+            background: linear-gradient(155deg, rgba(255, 251, 238, 0.76) 0%, rgba(253, 234, 188, 0.56) 60%, rgba(245, 210, 134, 0.48) 100%) !important;
+            backdrop-filter: blur(16px) saturate(135%) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.68) !important;
+            color: #3f240a !important;
+            box-shadow:
+                0 12px 28px -12px rgba(120, 78, 15, 0.22),
+                inset 0 1.5px 0 0 rgba(255, 255, 255, 0.82) !important;
         }
         body.gold-member-view #history-list > div {
-            border-color: #f1e3c6 !important;
+            border-color: rgba(146, 96, 26, 0.16) !important;
+        }
+        body.gold-member-view .tx-upgrade-row {
+            background: linear-gradient(90deg, rgba(251, 191, 36, 0.28) 0%, rgba(255, 251, 235, 0.18) 100%) !important;
         }
     </style>
 </head>
@@ -495,7 +511,7 @@
                 tabActive: "bg-amber-900 text-amber-50 shadow-sm",
                 tabInactive: "text-amber-900/80",
                 sectionTitle: "text-amber-950",
-                cardItem: "bg-[#fffdf9] text-[#4a2e14] border-[#e2c48d]"
+                cardItem: "bg-[#fffdf8]/68 text-[#3f240a] border-white/65"
             },
             "皇家會員": {
                 bgImage: "url('card-black.jpg')",
@@ -886,6 +902,16 @@
             setCouponCountDisplay(usableCount);
         }
 
+        function detectUpgradeLabel(item, remarkText) {
+            const direct = item?.upgradedTo || item?.levelUp || item?.newLevel || item?.upgradeTier || "";
+            if (String(direct).trim()) return String(direct).trim();
+
+            const match = String(remarkText || "").match(/(?:自動升級|升等|升級)[：:\s]*([^\s)）]+)/);
+            if (match && match[1]) return match[1].trim();
+            if (/升級|升等/.test(String(remarkText || ""))) return "等級提升";
+            return "";
+        }
+
         function renderHistory(historyList) {
             const box = document.getElementById("history-list");
             if (!box) return;
@@ -910,19 +936,23 @@
                 const signPrefix = safeDelta > 0 ? "+" : "";
                 const deltaColor = isVoid
                     ? "text-slate-400 line-through"
-                    : (safeDelta >= 0 ? "text-emerald-600" : "text-rose-600");
+                    : (safeDelta >= 0 ? "text-emerald-700" : "text-rose-600");
                 const remarkText = String(item.remark || item.note || "交易異動").trim();
                 const timeText = String(item.time || "").trim();
+                const upgradeLabel = !isVoid ? detectUpgradeLabel(item, remarkText) : "";
 
                 return `
-                    <div class="py-3 px-2.5 flex items-center justify-between gap-3 ${isVoid ? "opacity-55" : ""}">
+                    <div class="py-3 px-2.5 flex items-center justify-between gap-3 ${isVoid ? "opacity-55" : ""} ${upgradeLabel ? "tx-upgrade-row rounded-xl" : ""}">
                         <div class="min-w-0">
-                            <p class="text-xs font-bold truncate ${isVoid ? "line-through" : ""}">${remarkText}${isVoid ? "（已作廢）" : ""}</p>
-                            <p class="text-[11px] opacity-65 mt-0.5">${timeText}</p>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="text-xs font-bold truncate ${isVoid ? "line-through" : ""}">${remarkText}${isVoid ? "（已作廢）" : ""}</p>
+                                ${upgradeLabel ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-950 border border-amber-500/35 shrink-0">🎉 升級通知 · ${upgradeLabel}</span>` : ""}
+                            </div>
+                            <p class="text-[11px] opacity-70 mt-0.5">${upgradeLabel ? `已解鎖新等級權益 · ${timeText}` : timeText}</p>
                         </div>
                         <div class="text-right shrink-0">
                             <p class="text-sm font-black ${deltaColor}">${signPrefix}${safeDelta} 元</p>
-                            <p class="text-[11px] opacity-65 mt-0.5">餘額 ${balText}</p>
+                            <p class="text-[11px] opacity-70 mt-0.5">餘額 ${balText}</p>
                         </div>
                     </div>
                 `;
