@@ -57,6 +57,40 @@
             position: relative;
             z-index: 1;
         }
+
+        /* 僅針對黃金會員：強化下方分頁列、優惠券卡片與消費紀錄可讀性 */
+        body.gold-member-view #tab-switcher {
+            background: #fffdf9 !important;
+            border: 1.5px solid #e2c48d !important;
+            box-shadow: 0 4px 12px rgba(120, 82, 20, 0.1) !important;
+        }
+        body.gold-member-view #tab-switcher button {
+            color: #6f3b14 !important;
+        }
+        body.gold-member-view #tab-switcher button.gold-tab-active {
+            background: #6f3b14 !important;
+            color: #fffdf9 !important;
+            font-weight: 700 !important;
+        }
+        body.gold-member-view #tab-coupons .coupon-item {
+            background: #fffdf9 !important;
+            border-color: #e2c48d !important;
+            color: #4a2e14 !important;
+            opacity: 1 !important;
+            box-shadow: 0 4px 14px rgba(120, 82, 20, 0.1) !important;
+        }
+        body.gold-member-view #tab-coupons .coupon-item.opacity-60 {
+            opacity: 0.68 !important;
+        }
+        body.gold-member-view #history-list {
+            background: #fffdf9 !important;
+            border: 1.5px solid #e2c48d !important;
+            color: #4a2e14 !important;
+            box-shadow: 0 4px 14px rgba(120, 82, 20, 0.1) !important;
+        }
+        body.gold-member-view #history-list > div {
+            border-color: #f1e3c6 !important;
+        }
     </style>
 </head>
 <body class="pb-12">
@@ -461,7 +495,7 @@
                 tabActive: "bg-amber-900 text-amber-50 shadow-sm",
                 tabInactive: "text-amber-900/80",
                 sectionTitle: "text-amber-950",
-                cardItem: "bg-[#fffdf8]/92 text-amber-950 border-amber-200"
+                cardItem: "bg-[#fffdf9] text-[#4a2e14] border-[#e2c48d]"
             },
             "皇家會員": {
                 bgImage: "url('card-black.jpg')",
@@ -900,6 +934,8 @@
             currentLevel = lv;
             const t = PAGE_THEMES[lv];
 
+            document.body.classList.toggle("gold-member-view", lv === "黃金會員");
+
             const bgLayer = document.getElementById("bg-layer");
             if (bgLayer) {
                 bgLayer.style.backgroundColor = t.bgFallbackColor;
@@ -977,18 +1013,19 @@
 
         function updateTabStyles() {
             const t = PAGE_THEMES[currentLevel] || PAGE_THEMES["一般會員"];
+            const isGold = currentLevel === "黃金會員";
             const btnC = document.getElementById("btn-coupons");
             const btnH = document.getElementById("btn-history");
             const tabC = document.getElementById("tab-coupons");
             const tabH = document.getElementById("tab-history");
 
             if (currentTab === "coupons") {
-                if (btnC) btnC.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                if (btnC) btnC.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive} ${isGold ? "gold-tab-active" : ""}`;
                 if (btnH) btnH.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
                 if (tabC) tabC.classList.remove("hidden");
                 if (tabH) tabH.classList.add("hidden");
             } else {
-                if (btnH) btnH.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive}`;
+                if (btnH) btnH.className = `flex-1 py-2.5 rounded-xl transition ${t.tabActive} ${isGold ? "gold-tab-active" : ""}`;
                 if (btnC) btnC.className = `flex-1 py-2.5 rounded-xl transition ${t.tabInactive}`;
                 if (tabH) tabH.classList.remove("hidden");
                 if (tabC) tabC.classList.add("hidden");
