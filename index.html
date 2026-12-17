@@ -532,11 +532,11 @@
                 divider: "border-white/15",
                 valueText: "text-amber-300",
                 badge: "bg-zinc-900/90 text-amber-300 border-amber-400/50",
-                tabBar: "bg-zinc-950/80 border-white/15 text-gray-200",
+                tabBar: "bg-black/65 border-white/15 text-gray-200",
                 tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
                 tabInactive: "text-gray-300",
                 sectionTitle: "text-amber-200",
-                cardItem: "bg-zinc-900/90 text-white border-white/15"
+                cardItem: "bg-black/65 text-white border-white/15"
             }
         };
 
@@ -938,7 +938,7 @@
                 const signPrefix = safeDelta > 0 ? "+" : "";
                 const deltaColor = isVoid
                     ? "text-slate-400 line-through"
-                    : (safeDelta >= 0 ? "text-emerald-700" : "text-rose-600");
+                    : (safeDelta >= 0 ? "text-emerald-400" : "text-rose-400");
                 const remarkText = String(item.remark || item.note || "交易異動").trim();
                 const timeText = String(item.time || "").trim();
                 const upgradeLabel = !isVoid ? detectUpgradeLabel(item, remarkText) : "";
@@ -948,7 +948,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <p class="text-xs font-bold truncate ${isVoid ? "line-through" : ""}">${remarkText}${isVoid ? "（已作廢）" : ""}</p>
-                                ${upgradeLabel ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-950 border border-amber-500/35 shrink-0">🎉 升級通知 · ${upgradeLabel}</span>` : ""}
+                                ${upgradeLabel ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/40 shrink-0">🎉 升級通知 · ${upgradeLabel}</span>` : ""}
                             </div>
                             <p class="text-[11px] opacity-70 mt-0.5">${upgradeLabel ? `已解鎖新等級權益 · ${timeText}` : timeText}</p>
                         </div>
