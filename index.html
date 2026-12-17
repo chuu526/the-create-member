@@ -522,21 +522,21 @@
                 perkTitle: "皇家會員最高禮遇 · DIY區消費享 75 折",
                 perkDesc: "點擊查看各會員等級 DIY 折扣優惠",
                 discountTag: "DIY 75折",
-                perkBox: "bg-amber-400/15 border-amber-400/35 text-amber-100",
+                perkBox: "bg-amber-400/12 border-amber-300/30 text-amber-100",
                 discountBadge: "bg-amber-400 text-zinc-950",
-                header: "bg-black/75 text-white border-amber-400/25",
-                summary: "bg-zinc-950/78 text-white border-amber-400/45",
-                luster: "linear-gradient(122deg, rgba(251,191,36,0.18) 0%, rgba(255,255,255,0.05) 40%, rgba(245,158,11,0.10) 72%, rgba(253,224,71,0.15) 100%)",
-                idBox: "hidden text-amber-200 border border-amber-400/30",
-                chipBox: "bg-amber-400/15 text-amber-200 border border-amber-400/30",
+                header: "bg-black/45 text-white border-white/15",
+                summary: "bg-black/45 text-white border-amber-300/35",
+                luster: "linear-gradient(122deg, rgba(251,191,36,0.18) 0%, rgba(255,255,255,0.06) 40%, rgba(245,158,11,0.10) 72%, rgba(253,224,71,0.16) 100%)",
+                idBox: "hidden text-amber-200 border border-amber-300/25",
+                chipBox: "bg-white/10 text-amber-200 border border-white/20",
                 divider: "border-white/15",
                 valueText: "text-amber-300",
-                badge: "bg-zinc-900/90 text-amber-300 border-amber-400/50",
-                tabBar: "bg-black/65 border-white/15 text-gray-200",
+                badge: "bg-black/45 text-amber-300 border-amber-300/40",
+                tabBar: "bg-black/40 border-white/15 text-gray-200",
                 tabActive: "bg-amber-400 text-zinc-950 font-bold shadow-sm",
-                tabInactive: "text-gray-300",
+                tabInactive: "text-gray-200/85",
                 sectionTitle: "text-amber-200",
-                cardItem: "bg-black/65 text-white border-white/15"
+                cardItem: "bg-black/45 text-white border-white/15"
             }
         };
 
@@ -938,7 +938,7 @@
                 const signPrefix = safeDelta > 0 ? "+" : "";
                 const deltaColor = isVoid
                     ? "text-slate-400 line-through"
-                    : (safeDelta >= 0 ? "text-emerald-400" : "text-rose-400");
+                    : (safeDelta >= 0 ? "text-emerald-700" : "text-rose-600");
                 const remarkText = String(item.remark || item.note || "交易異動").trim();
                 const timeText = String(item.time || "").trim();
                 const upgradeLabel = !isVoid ? detectUpgradeLabel(item, remarkText) : "";
@@ -948,7 +948,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <p class="text-xs font-bold truncate ${isVoid ? "line-through" : ""}">${remarkText}${isVoid ? "（已作廢）" : ""}</p>
-                                ${upgradeLabel ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/40 shrink-0">🎉 升級通知 · ${upgradeLabel}</span>` : ""}
+                                ${upgradeLabel ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-950 border border-amber-500/35 shrink-0">🎉 升級通知 · ${upgradeLabel}</span>` : ""}
                             </div>
                             <p class="text-[11px] opacity-70 mt-0.5">${upgradeLabel ? `已解鎖新等級權益 · ${timeText}` : timeText}</p>
                         </div>
